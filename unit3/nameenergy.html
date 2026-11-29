@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Name That Energy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF3F8; --panel:#FFFFFF; --ink:#12202F; --muted:#556577; --line:#CFD9E4;
+  --ke:#E58A00; --gpe:#1F6FD6; --epe:#8E3FD1; --neither:#6B7A8A;
+  --ke-t:#FFF1D9; --gpe-t:#E0EDFF; --epe-t:#F1E4FC; --neither-t:#E8EDF2;
+  --ok:#14804A; --ok-t:#DDF4E7; --bad:#C0392B; --bad-t:#FBE3E0; --skip:#8A6D00;
+  --focus:#12202F;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1620; --panel:#16232F; --ink:#EAF1F8; --muted:#9DB0C2; --line:#2B3C4D;
+    --ke:#FFB020; --gpe:#5AA2FF; --epe:#C48BFF; --neither:#93A3B3;
+    --ke-t:#3A2A08; --gpe-t:#10294A; --epe-t:#2E1A44; --neither-t:#24313E;
+    --ok:#4CD690; --ok-t:#0F3322; --bad:#FF7B6B; --bad-t:#3D1814; --skip:#E8C24A;
+    --focus:#EAF1F8;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1620; --panel:#16232F; --ink:#EAF1F8; --muted:#9DB0C2; --line:#2B3C4D;
+  --ke:#FFB020; --gpe:#5AA2FF; --epe:#C48BFF; --neither:#93A3B3;
+  --ke-t:#3A2A08; --gpe-t:#10294A; --epe-t:#2E1A44; --neither-t:#24313E;
+  --ok:#4CD690; --ok-t:#0F3322; --bad:#FF7B6B; --bad-t:#3D1814; --skip:#E8C24A;
+  --focus:#EAF1F8;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:18px; line-height:1.5; min-height:100vh;
+}
+h1,h2,h3,.display{font-family:"Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif; letter-spacing:-0.01em}
+button{font:inherit; color:inherit; cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--focus); outline-offset:3px}
+.wrap{max-width:980px; margin:0 auto; padding:20px 20px 40px}
+
+/* top bar */
+.top{display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:14px}
+.brand{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:1.25rem; margin-right:auto}
+.stat{color:var(--muted); font-size:.95rem}
+.stat b{color:var(--ink)}
+.icon-btn{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px 12px; font-size:.9rem}
+.bar{height:8px; background:var(--line); border-radius:99px; overflow:hidden; margin-bottom:14px}
+.bar > i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--ke),var(--gpe),var(--epe)); transition:width .3s}
+
+/* dots */
+.dots{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:22px}
+.dot{
+  width:34px; height:34px; border-radius:50%; border:2px solid var(--line); background:var(--panel);
+  font-size:.8rem; font-weight:700; display:grid; place-items:center; padding:0; color:var(--muted);
+}
+.dot.partb{border-radius:9px}
+.dot.ok{background:var(--ok-t); border-color:var(--ok); color:var(--ok)}
+.dot.bad{background:var(--bad-t); border-color:var(--bad); color:var(--bad)}
+.dot.skipped{border-style:dashed; border-color:var(--skip); color:var(--skip)}
+.dot.cur{box-shadow:0 0 0 3px var(--bg), 0 0 0 5px var(--ink)}
+.dots-key{display:flex; gap:16px; flex-wrap:wrap; color:var(--muted); font-size:.85rem; margin:-12px 0 22px}
+.dots-key span::before{content:""; display:inline-block; width:12px; height:12px; border-radius:50%; border:2px solid var(--line); margin-right:6px; vertical-align:-1px}
+.dots-key .k-ok::before{background:var(--ok-t); border-color:var(--ok)}
+.dots-key .k-bad::before{background:var(--bad-t); border-color:var(--bad)}
+.dots-key .k-skip::before{border-style:dashed; border-color:var(--skip)}
+.dots-key .k-sq::before{border-radius:3px}
+
+/* card */
+.card{background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:clamp(20px,3.5vw,38px)}
+.qmeta{display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; color:var(--muted); margin-bottom:10px}
+.qmeta .qn{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; color:var(--ink); font-size:1.1rem}
+.prompt{color:var(--muted); font-size:1rem; margin:0 0 6px}
+.scenario{font-family:"Bricolage Grotesque",sans-serif; font-weight:700; font-size:clamp(1.5rem,3vw,2.3rem); line-height:1.25; margin:0 0 26px; max-width:30ch}
+@media (min-width:760px){ .scenario{max-width:34ch} }
+
+.opts{display:grid; gap:12px}
+.opts.a{grid-template-columns:1fr 1fr}
+@media (max-width:640px){ .opts.a{grid-template-columns:1fr} }
+.opt{
+  position:relative; display:flex; align-items:center; gap:14px; text-align:left;
+  background:var(--panel); border:2px solid var(--line); border-radius:14px;
+  padding:16px 16px 16px 22px; min-height:68px; overflow:hidden;
+  font-size:1.12rem; font-weight:700;
+}
+.opt .stripe{position:absolute; left:0; top:0; bottom:0; width:8px; background:var(--c)}
+.opt .key{
+  flex:none; width:30px; height:30px; border-radius:8px; border:1px solid var(--line);
+  display:grid; place-items:center; font-size:.85rem; color:var(--muted); background:var(--bg);
+}
+.opt .lbl{flex:1}
+.opt .tick{flex:none; width:24px; height:24px; border:2px solid var(--muted); display:grid; place-items:center; font-size:.9rem; line-height:1}
+.opts.a .tick{border-radius:50%}
+.opts.b .tick{border-radius:6px}
+.opt:hover:not(:disabled){border-color:var(--c)}
+.opt.sel{background:var(--t); border-color:var(--c)}
+.opt.sel .tick{background:var(--ink); border-color:var(--ink); color:var(--panel)}
+.opt.sel .tick::after{content:"✓"}
+.opt:disabled{cursor:default}
+.opt .verdict{flex:none; font-size:.85rem; font-weight:700}
+.opt.ok{background:var(--ok-t); border-color:var(--ok)}
+.opt.ok .verdict{color:var(--ok)}
+.opt.bad{background:var(--bad-t); border-color:var(--bad)}
+.opt.bad .verdict{color:var(--bad)}
+.opt.miss{border-color:var(--ok); border-style:dashed}
+.opt.miss .verdict{color:var(--ok)}
+.opt.dim{opacity:.62}
+
+.actions{display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:24px}
+.btn{
+  border:2px solid var(--ink); background:var(--ink); color:var(--panel);
+  border-radius:12px; padding:12px 24px; font-weight:700; font-size:1.05rem;
+}
+.btn.ghost{background:transparent; color:var(--ink); border-color:var(--line)}
+.btn:disabled{opacity:.4; cursor:not-allowed}
+.nudge{color:var(--bad); font-weight:700; min-height:1.5em}
+
+.fb{margin-top:24px; border-radius:14px; padding:18px 20px; border:2px solid}
+.fb.ok{background:var(--ok-t); border-color:var(--ok)}
+.fb.bad{background:var(--bad-t); border-color:var(--bad)}
+.fb.part{background:var(--ke-t); border-color:var(--ke)}
+.fb h3{margin:0 0 6px; font-size:1.35rem}
+.fb.ok h3{color:var(--ok)} .fb.bad h3{color:var(--bad)}
+.fb p{margin:0}
+.fb .ans{font-weight:700; margin-bottom:6px}
+
+.foot{margin-top:22px; color:var(--muted); font-size:.88rem; display:flex; flex-wrap:wrap; gap:6px 18px}
+kbd{font-family:inherit; font-weight:700; border:1px solid var(--line); border-bottom-width:2px; border-radius:6px; padding:1px 7px; background:var(--panel); color:var(--ink); font-size:.82rem}
+
+/* start + done */
+.hero h1{font-size:clamp(2.4rem,6vw,4.4rem); line-height:1; margin:0 0 14px; font-weight:800}
+.hero .sub{color:var(--muted); font-size:1.15rem; max-width:52ch; margin:0 0 26px}
+.defs{display:grid; gap:12px; grid-template-columns:repeat(3,1fr); margin-bottom:26px}
+@media (max-width:760px){ .defs{grid-template-columns:1fr} }
+.def{border-radius:14px; padding:16px 18px; border-left:8px solid var(--c); background:var(--t)}
+.def h3{margin:0 0 4px; font-size:1.15rem}
+.def p{margin:0; font-size:.98rem}
+.chk{display:flex; align-items:center; gap:10px; margin:0 0 22px; font-size:1rem}
+.chk input{width:20px; height:20px}
+
+.score{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:clamp(3rem,9vw,6rem); line-height:1; margin:6px 0}
+.score small{font-size:.35em; color:var(--muted); font-weight:700}
+.break{display:flex; gap:12px; flex-wrap:wrap; margin:16px 0 24px}
+.break div{border:1px solid var(--line); border-radius:12px; padding:10px 16px; background:var(--bg)}
+.break b{font-size:1.2rem}
+.missed{list-style:none; padding:0; margin:0 0 24px; display:grid; gap:8px}
+.missed li button{
+  width:100%; text-align:left; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:12px 16px;
+}
+.missed li button b{display:inline-block; min-width:3.2em}
+
+/* dialog */
+.overlay{position:fixed; inset:0; background:rgba(5,10,16,.6); display:grid; place-items:center; z-index:20}
+.overlay[hidden]{display:none}
+.dialog{background:var(--panel); border-radius:16px; padding:24px; width:min(92vw,360px); border:1px solid var(--line)}
+.dialog h3{margin:0 0 12px}
+.dialog input{width:100%; font:inherit; font-size:1.4rem; padding:10px 14px; border-radius:10px; border:2px solid var(--line); background:var(--bg); color:var(--ink)}
+.dialog .row{display:flex; gap:10px; margin-top:14px}
+
+@media (prefers-reduced-motion: reduce){ .bar > i{transition:none} }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<div class="overlay" id="jump" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="jt">
+    <h3 id="jt">Jump to question</h3>
+    <input id="jumpIn" type="number" min="1" max="24" inputmode="numeric" placeholder="1–24" aria-label="Question number">
+    <div class="row">
+      <button class="btn" id="jumpGo">Go</button>
+      <button class="btn ghost" id="jumpCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Content ---------- */
+var A_OPTS = [
+  {id:"ke",      label:"Kinetic energy only",                       c:"var(--ke)",      t:"var(--ke-t)"},
+  {id:"gpe",     label:"Gravitational potential energy only",       c:"var(--gpe)",     t:"var(--gpe-t)"},
+  {id:"both",    label:"Both kinetic and gravitational potential",  c:"var(--epe)",     t:"var(--epe-t)"},
+  {id:"neither", label:"Neither form of energy",                    c:"var(--neither)", t:"var(--neither-t)"}
+];
+var B_OPTS = [
+  {id:"ke",  label:"Kinetic energy",                c:"var(--ke)",  t:"var(--ke-t)"},
+  {id:"gpe", label:"Gravitational potential energy",c:"var(--gpe)", t:"var(--gpe-t)"},
+  {id:"epe", label:"Elastic potential energy",      c:"var(--epe)", t:"var(--epe-t)"}
+];
+var NAMES = {ke:"kinetic energy", gpe:"gravitational potential energy", epe:"elastic potential energy",
+             both:"both kinetic and gravitational potential energy", neither:"neither form of energy"};
+
+var Q = [
+ /* Part A: choose one */
+ {t:"A roller coaster car is momentarily stationary at the top of the first drop of a tall roller coaster hill.", a:"gpe",
+  e:"It is momentarily at rest, so it has no kinetic energy. It is high above the ground, so it has gravitational potential energy."},
+ {t:"A cliff diver is at rest at the top of a tall cliff, making final preparations for his jump to the waters below.", a:"gpe",
+  e:"At rest means no kinetic energy. Being high above the water means gravitational potential energy."},
+ {t:"A dragster accelerates along the drag strip to a high speed.", a:"ke",
+  e:"It is moving fast, so it has kinetic energy. The strip is level, so its height doesn’t change and there’s no gravitational potential energy to account for."},
+ {t:"A high school sprinter is moving at a high speed as she crosses the finish line.", a:"ke",
+  e:"She is moving fast, so she has kinetic energy. She stays at ground level, so there’s no gravitational potential energy."},
+ {t:"A marble, released from the top of a tall ramp, is at the half-way mark along its path to the floor below.", a:"both",
+  e:"It is moving, so it has kinetic energy. It is still above the floor, so it also has gravitational potential energy. Halfway down, it has some of each."},
+ {t:"A toy car, released from the table top, is at the half-way mark along the ramp to the floor below.", a:"both",
+  e:"It is moving, so it has kinetic energy. It is still above the floor, so it also has gravitational potential energy."},
+ {t:"A backpack is at rest on the classroom floor.", a:"neither",
+  e:"At rest means no kinetic energy. It sits on the floor, which is the zero-height reference level, so it has no gravitational potential energy."},
+ {t:"A basketball is at rest on the gym floor.", a:"neither",
+  e:"At rest means no kinetic energy. It sits on the floor (zero height), so it has no gravitational potential energy."},
+ {t:"An airplane is cruising along at high altitude.", a:"both",
+  e:"It is moving, so it has kinetic energy. It is high above the ground, so it has gravitational potential energy."},
+ {t:"An eagle is soaring along above a river, looking for an easy catch.", a:"both",
+  e:"It is moving, so it has kinetic energy. It is above the river, so it has gravitational potential energy."},
+ {t:"A baseball player is running towards third base.", a:"ke",
+  e:"He is moving, so he has kinetic energy. The base paths are level with the ground, so there’s no gravitational potential energy."},
+ {t:"The point guard on the basketball team heads down the court at high speed.", a:"ke",
+  e:"She is moving fast, so she has kinetic energy. The court is level, so there’s no gravitational potential energy."},
+ {t:"A physics book is hanging from the ceiling of the room above a student’s desk.", a:"gpe",
+  e:"Hanging still means no kinetic energy. It is high above the desk, so it has gravitational potential energy."},
+ {t:"A cat is at rest in the branch of a tree.", a:"gpe",
+  e:"At rest means no kinetic energy. It is high above the ground, so it has gravitational potential energy."},
+ {t:"A car is parked in the parking lot.", a:"neither",
+  e:"Parked means no kinetic energy. It is at ground level, so there’s no gravitational potential energy."},
+ {t:"The dog is napping in the middle of the living room floor.", a:"neither",
+  e:"Napping means no kinetic energy. It is on the floor (zero height), so there’s no gravitational potential energy."},
+ /* Part B: select all that apply */
+ {t:"A gymnast stands in the center of the bed of a trampoline, three feet above the ground.", a:["gpe","epe"],
+  e:"Standing still means no kinetic energy. She is three feet above the ground, so she has gravitational potential energy. Her weight stretches the trampoline bed, which stores elastic potential energy."},
+ {t:"A mass, hung on the end of a spring, is motionless, a height of 1 meter above the classroom floor.", a:["gpe","epe"],
+  e:"Motionless means no kinetic energy. It is 1 m above the floor, so it has gravitational potential energy. The mass stretches the spring, which stores elastic potential energy."},
+ {t:"A dart, having been loaded into a dart gun, compresses the coils of the gun before it is shot.", a:["epe"],
+  e:"The dart isn’t moving yet, so there’s no kinetic energy, and no height is involved. The compressed coils store elastic potential energy."},
+ {t:"Just before rebounding back upward from the hardwood floor, for a moment in time, the stationary bouncy ball is compressed into a non-spherical shape.", a:["epe"],
+  e:"It is momentarily stationary (no kinetic energy) and at floor level (no gravitational potential energy). Its squashed shape stores elastic potential energy."},
+ {t:"A skier in the chair of a ski lift is moving along at a steady speed, halfway to the top of the hill.", a:["ke","gpe"],
+  e:"The chair is moving, so there’s kinetic energy. It is partway up the hill, so there’s gravitational potential energy. Nothing is stretched or compressed."},
+ {t:"A softball is still rising upwards as it passes over second base.", a:["ke","gpe"],
+  e:"It is still moving, so it has kinetic energy. It is above the ground, so it has gravitational potential energy."},
+ {t:"A shuffleboard disk slides across the shuffleboard court at a constant speed.", a:["ke"],
+  e:"It is moving, so it has kinetic energy. The court is level, so there’s no gravitational potential energy, and nothing is stretched or compressed."},
+ {t:"A skier has reached the bottom of a hill and is making plans to come to an abrupt halt.", a:["ke"],
+  e:"She is still moving, so she has kinetic energy. At the bottom of the hill she has no height above the reference level, so there’s no gravitational potential energy."}
+];
+var N = Q.length, A_COUNT = 16;
+function isB(i){ return i >= A_COUNT; }
+
+/* ---------- State ---------- */
+var view = "start", order = [], pos = 0, res = {}, shuffle = false;
+var app = document.getElementById("app");
+
+function R(i){ if(!res[i]) res[i] = {sel:[], checked:false, correct:false, partial:false, skipped:false}; return res[i]; }
+function shuf(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function range(a,b){ var r=[]; for(var i=a;i<b;i++) r.push(i); return r; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function counts(){
+  var answered=0, right=0;
+  for(var i=0;i<N;i++){ var r=res[i]; if(r && r.checked){ answered++; if(r.correct) right++; } }
+  return {answered:answered, right:right};
+}
+
+/* ---------- Rendering ---------- */
+function themeBtn(){ return '<button class="icon-btn" data-act="theme" aria-label="Toggle light or dark theme">Theme</button>'; }
+
+function renderStart(){
+  app.innerHTML =
+  '<div class="top"><div class="brand">Name That Energy</div>'+themeBtn()+'</div>'+
+  '<div class="card hero">'+
+    '<h1 class="display">Name that energy.</h1>'+
+    '<p class="sub">24 everyday scenarios. For each one, decide which forms of mechanical energy the object has right now.</p>'+
+    '<div class="defs">'+
+      '<div class="def" style="--c:var(--ke);--t:var(--ke-t)"><h3>Kinetic energy</h3><p>Energy of motion. Any object that is moving has it.</p></div>'+
+      '<div class="def" style="--c:var(--gpe);--t:var(--gpe-t)"><h3>Gravitational potential</h3><p>Stored energy from height above a reference level, like the floor or ground.</p></div>'+
+      '<div class="def" style="--c:var(--epe);--t:var(--epe-t)"><h3>Elastic potential</h3><p>Stored energy in an object that is stretched or compressed.</p></div>'+
+    '</div>'+
+    '<label class="chk"><input type="checkbox" id="shuf"'+(shuffle?' checked':'')+'> Shuffle the order within each part</label>'+
+    '<div class="actions" style="margin-top:0"><button class="btn" data-act="start">Start practice</button>'+
+    '<span class="stat">Part A: questions 1–16, choose one answer. Part B: questions 17–24, select all that apply.</span></div>'+
+    '<div class="foot"><span><kbd>Enter</kbd> start</span></div>'+
+  '</div>';
+}
+
+function dotsHTML(){
+  var h='<div class="dots" role="navigation" aria-label="Question navigator">';
+  order.forEach(function(qi,p){
+    var r=R(qi), cls="dot"+(isB(qi)?" partb":"");
+    var status="not answered";
+    if(r.checked){ cls+= r.correct?" ok":" bad"; status=r.correct?"correct":"incorrect"; }
+    else if(r.skipped){ cls+=" skipped"; status="skipped"; }
+    if(p===pos) cls+=" cur";
+    h+='<button class="'+cls+'" data-go="'+p+'" aria-label="Question '+(qi+1)+', '+status+'"'+(p===pos?' aria-current="step"':'')+'>'+(qi+1)+'</button>';
+  });
+  return h+'</div>'+
+    '<div class="dots-key"><span class="k-ok">Correct</span><span class="k-bad">Incorrect</span><span class="k-skip">Skipped</span><span class="k-sq">Squares are select-all questions</span></div>';
+}
+
+function renderQuiz(){
+  var qi = order[pos], q = Q[qi], r = R(qi), b = isB(qi), c = counts();
+  var opts = b ? B_OPTS : A_OPTS;
+  var pct = Math.round(c.answered / N * 100);
+
+  var h = '<div class="top"><div class="brand">Name That Energy</div>'+
+    '<div class="stat"><b>'+c.answered+'</b> of '+N+' answered · <b>'+c.right+'</b> correct</div>'+themeBtn()+'</div>'+
+    '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+N+'" aria-valuenow="'+c.answered+'"><i style="width:'+pct+'%"></i></div>'+
+    dotsHTML();
+
+  h += '<div class="card">'+
+    '<div class="qmeta"><span class="qn">Question '+(qi+1)+' of '+N+'</span><span>'+(b?'Part B':'Part A')+'</span></div>'+
+    '<p class="prompt">'+(b
+      ? 'Which forms of energy does the object have? Select all that apply.'
+      : 'Does the object have kinetic energy, gravitational potential energy, both, or neither?')+'</p>'+
+    '<h2 class="scenario">'+esc(q.t)+'</h2>'+
+    '<div class="opts '+(b?'b':'a')+'" role="'+(b?'group':'radiogroup')+'" aria-label="Answer choices">';
+
+  opts.forEach(function(o,k){
+    var chosen = r.sel.indexOf(o.id) > -1, cls="opt", verdict="";
+    if(r.checked){
+      var should = b ? q.a.indexOf(o.id) > -1 : q.a === o.id;
+      if(should && chosen){ cls+=" ok"; verdict="✓ Correct"; }
+      else if(should && !chosen){ cls+= b ? " miss" : " ok"; verdict= b ? "Missed: this applies" : "✓ Correct answer"; }
+      else if(!should && chosen){ cls+=" bad"; verdict="✗ Doesn’t apply"; }
+      else cls+=" dim";
+    } else if(chosen) cls+=" sel";
+    h += '<button class="'+cls+'" data-opt="'+o.id+'" style="--c:'+o.c+';--t:'+o.t+'"'+
+         (r.checked?' disabled':'')+' role="'+(b?'checkbox':'radio')+'" aria-checked="'+chosen+'">'+
+         '<span class="stripe"></span><span class="key">'+(k+1)+'</span>'+
+         '<span class="lbl">'+esc(o.label)+'</span>'+
+         (r.checked ? '<span class="verdict">'+verdict+'</span>' : '<span class="tick"></span>')+'</button>';
+  });
+  h += '</div>';
+
+  if(r.checked){
+    var cls = r.correct ? "ok" : (r.partial ? "part" : "bad");
+    var head = r.correct ? "Correct!" : (r.partial ? "Partly right" : "Not quite.");
+    var ans = "The answer: " + (b ? q.a.map(function(x){return NAMES[x];}).join(" and ") : NAMES[q.a]) + ".";
+    h += '<div class="fb '+cls+'" role="status"><h3>'+head+'</h3><p class="ans">'+esc(ans)+'</p><p>'+esc(q.e)+'</p></div>';
+  }
+
+  var allDone = counts().answered === N;
+  h += '<div class="actions">';
+  if(!r.checked){
+    h += '<button class="btn" data-act="check">Check answer</button>'+
+         '<button class="btn ghost" data-act="skip">Skip</button>'+
+         '<span class="nudge" id="nudge" aria-live="polite"></span>';
+  } else {
+    h += '<button class="btn" data-act="next">'+(allDone?'See results':'Next question')+'</button>';
+  }
+  h += '</div></div>'+
+    '<div class="foot">'+
+      '<span><kbd>1</kbd>–<kbd>'+opts.length+'</kbd> choose</span>'+
+      '<span><kbd>Enter</kbd> check / next</span>'+
+      '<span><kbd>S</kbd> skip</span>'+
+      '<span><kbd>J</kbd> jump to a question</span>'+
+      '<span><kbd>←</kbd> <kbd>→</kbd> move</span>'+
+    '</div>';
+  app.innerHTML = h;
+}
+
+function renderDone(){
+  var c = counts(), pctv = Math.round(c.right / N * 100);
+  var aR=0, bR=0, missed=[];
+  for(var i=0;i<N;i++){
+    var r=R(i);
+    if(r.correct){ if(isB(i)) bR++; else aR++; }
+    else missed.push(i);
+  }
+  var msg = c.right===N ? "A perfect score." : (pctv>=80 ? "Strong work." : (pctv>=60 ? "Getting there." : "Keep practicing."));
+  var h = '<div class="top"><div class="brand">Name That Energy</div>'+themeBtn()+'</div>'+
+    '<div class="card hero"><h2 class="display" style="margin:0;font-size:1.6rem">'+msg+'</h2>'+
+    '<div class="score">'+c.right+'<small> / '+N+'</small></div>'+
+    '<div class="stat">'+pctv+'% correct</div>'+
+    '<div class="break"><div>Part A (choose one)<br><b>'+aR+' / '+A_COUNT+'</b></div><div>Part B (select all)<br><b>'+bR+' / '+(N-A_COUNT)+'</b></div></div>';
+  if(missed.length){
+    h += '<h3 style="margin:0 0 10px">Review what you missed</h3><ul class="missed">';
+    missed.forEach(function(i){
+      var p = order.indexOf(i);
+      h += '<li><button data-go="'+p+'" data-review="1"><b>Q'+(i+1)+'</b>'+esc(Q[i].t)+'</button></li>';
+    });
+    h += '</ul><div class="actions" style="margin-top:0"><button class="btn" data-act="retry">Retry '+missed.length+' missed</button>'+
+         '<button class="btn ghost" data-act="restart">Start over</button></div>';
+  } else {
+    h += '<div class="actions"><button class="btn" data-act="restart">Start over</button></div>';
+  }
+  h += '</div>';
+  app.innerHTML = h;
+}
+
+function render(){
+  if(view==="start") renderStart();
+  else if(view==="quiz") renderQuiz();
+  else renderDone();
+  window.scrollTo(0,0);
+}
+
+/* ---------- Actions ---------- */
+function startQuiz(){
+  var a = range(0,A_COUNT), b = range(A_COUNT,N);
+  order = shuffle ? shuf(a).concat(shuf(b)) : a.concat(b);
+  res = {}; pos = 0; view = "quiz"; render();
+}
+function setSel(id){
+  var qi = order[pos], r = R(qi);
+  if(r.checked) return;
+  if(isB(qi)){
+    var k = r.sel.indexOf(id);
+    if(k>-1) r.sel.splice(k,1); else r.sel.push(id);
+  } else r.sel = [id];
+  r.skipped = false;
+  renderKeepScroll();
+}
+function renderKeepScroll(){ var y = window.scrollY; renderQuiz(); window.scrollTo(0,y); }
+
+function check(){
+  var qi = order[pos], r = R(qi), q = Q[qi];
+  if(r.checked) return;
+  if(!r.sel.length){
+    var n = document.getElementById("nudge");
+    if(n) n.textContent = "Choose an answer first, or skip this question.";
+    return;
+  }
+  if(isB(qi)){
+    var hits = r.sel.filter(function(x){ return q.a.indexOf(x) > -1; }).length;
+    var extra = r.sel.length - hits;
+    r.correct = hits === q.a.length && extra === 0;
+    r.partial = !r.correct && hits > 0;
+  } else {
+    r.correct = r.sel[0] === q.a; r.partial = false;
+  }
+  r.checked = true; r.skipped = false;
+  renderKeepScroll();
+}
+function advance(){
+  for(var k=1;k<=order.length;k++){
+    var p = (pos+k) % order.length;
+    if(!R(order[p]).checked){ pos = p; render(); return; }
+  }
+  view = "done"; render();
+}
+function skip(){
+  var qi = order[pos], r = R(qi);
+  if(r.checked) return;
+  r.skipped = true; r.sel = [];
+  for(var k=1;k<order.length;k++){
+    var p = (pos+k) % order.length;
+    if(!R(order[p]).checked){ pos = p; render(); return; }
+  }
+  renderKeepScroll();
+}
+function goPos(p){ if(p<0||p>=order.length) return; pos = p; view = "quiz"; render(); }
+function retry(){
+  for(var i=0;i<N;i++){ if(!R(i).correct){ res[i] = null; delete res[i]; } }
+  for(var k=0;k<order.length;k++){ if(!R(order[k]).checked){ pos = k; break; } }
+  view = "quiz"; render();
+}
+
+/* ---------- Jump dialog ---------- */
+var jump = document.getElementById("jump"), jumpIn = document.getElementById("jumpIn");
+function openJump(){ jump.hidden = false; jumpIn.value = ""; jumpIn.focus(); }
+function closeJump(){ jump.hidden = true; }
+function doJump(){
+  var n = parseInt(jumpIn.value,10);
+  if(n>=1 && n<=N){ var p = order.indexOf(n-1); closeJump(); goPos(p); }
+}
+document.getElementById("jumpGo").addEventListener("click", doJump);
+document.getElementById("jumpCancel").addEventListener("click", closeJump);
+jumpIn.addEventListener("keydown", function(e){
+  if(e.key==="Enter"){ e.preventDefault(); doJump(); }
+  else if(e.key==="Escape"){ e.preventDefault(); closeJump(); }
+  e.stopPropagation();
+});
+
+/* ---------- Events ---------- */
+app.addEventListener("click", function(e){
+  var t = e.target.closest("[data-act],[data-opt],[data-go]");
+  if(!t) return;
+  if(t.dataset.opt){ setSel(t.dataset.opt); return; }
+  if(t.dataset.go !== undefined){ goPos(parseInt(t.dataset.go,10)); return; }
+  var a = t.dataset.act;
+  if(a==="start"){ var s=document.getElementById("shuf"); shuffle = s ? s.checked : false; startQuiz(); }
+  else if(a==="check") check();
+  else if(a==="skip") skip();
+  else if(a==="next") advance();
+  else if(a==="retry") retry();
+  else if(a==="restart"){ view="start"; render(); }
+  else if(a==="theme"){
+    var root = document.documentElement, cur = root.getAttribute("data-theme");
+    var dark = cur ? cur==="dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.setAttribute("data-theme", dark ? "light" : "dark");
+  }
+});
+
+document.addEventListener("keydown", function(e){
+  if(!jump.hidden) return;
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  var tag = (e.target.tagName||"").toLowerCase();
+  if(tag==="input" && e.target.type!=="checkbox") return;
+  var k = e.key;
+
+  if(view==="start"){
+    if(k==="Enter" && tag!=="button"){ var s=document.getElementById("shuf"); shuffle = s ? s.checked : false; startQuiz(); e.preventDefault(); }
+    return;
+  }
+  if(view==="done"){ return; }
+
+  var qi = order[pos], r = R(qi), n = isB(qi) ? 3 : 4;
+  if(k>="1" && k<=String(n)){ setSel((isB(qi)?B_OPTS:A_OPTS)[parseInt(k,10)-1].id); e.preventDefault(); }
+  else if(k==="Enter"){
+    if(tag==="button" && e.target.dataset.go===undefined && !e.target.dataset.opt && !e.target.dataset.act) return;
+    if(tag==="button" && (e.target.dataset.act || e.target.dataset.go!==undefined || e.target.dataset.opt)) return;
+    e.preventDefault(); if(r.checked) advance(); else check();
+  }
+  else if(k==="s" || k==="S"){ if(!r.checked){ skip(); e.preventDefault(); } }
+  else if(k==="j" || k==="J"){ e.preventDefault(); openJump(); }
+  else if(k==="ArrowRight"){ e.preventDefault(); goPos(Math.min(pos+1, order.length-1)); }
+  else if(k==="ArrowLeft"){ e.preventDefault(); goPos(Math.max(pos-1, 0)); }
+});
+
+render();
+})();
+</script>
+</body>
+</html>
