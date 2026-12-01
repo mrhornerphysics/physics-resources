@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Topic 3.2 Work: Interactive Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9eef4; --grid-a:#dce4ee; --surface:#ffffff; --panel:#f3f6fa; --ink:#14213d; --muted:#57647a; --line:#cfd8e4;
+  --btn:#14213d; --btn-ink:#ffffff; --sel:#dfe7f7;
+  --pos:#18804a; --pos-soft:#dcf1e5; --neg:#c23a28; --neg-soft:#fae2de; --zero:#677388; --zero-soft:#e8ecf2;
+  --force:#2b4fd8; --disp:#b06d00; --box:#e6d6b4; --box-edge:#8a6a32; --thermal:#d45a1c;
+  --shadow:0 1px 0 rgba(20,33,61,.05), 0 8px 24px -12px rgba(20,33,61,.18);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141c; --grid-a:#18202b; --surface:#171e29; --panel:#131a24; --ink:#e6ebf3; --muted:#9aa6ba; --line:#2a3443;
+    --btn:#e6ebf3; --btn-ink:#0f141c; --sel:#22304a;
+    --pos:#52cc88; --pos-soft:#15301f; --neg:#ff7d6a; --neg-soft:#3a1c18; --zero:#a3adbe; --zero-soft:#232b37;
+    --force:#7ea2ff; --disp:#f2b44c; --box:#4a3f2a; --box-edge:#cfa660; --thermal:#ff8c4f;
+    --shadow:0 1px 0 rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --grid-a:#18202b; --surface:#171e29; --panel:#131a24; --ink:#e6ebf3; --muted:#9aa6ba; --line:#2a3443;
+  --btn:#e6ebf3; --btn-ink:#0f141c; --sel:#22304a;
+  --pos:#52cc88; --pos-soft:#15301f; --neg:#ff7d6a; --neg-soft:#3a1c18; --zero:#a3adbe; --zero-soft:#232b37;
+  --force:#7ea2ff; --disp:#f2b44c; --box:#4a3f2a; --box-edge:#cfa660; --thermal:#ff8c4f;
+  --shadow:0 1px 0 rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0; color:var(--ink); background-color:var(--bg);
+  background-image:linear-gradient(var(--grid-a) 1px,transparent 1px),linear-gradient(90deg,var(--grid-a) 1px,transparent 1px);
+  background-size:24px 24px;
+  font-family:"Atkinson Hyperlegible",Verdana,sans-serif; font-size:17px; line-height:1.5;
+  font-variant-numeric:tabular-nums;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 64px}
+h1,h2,h3{line-height:1.15;margin:0}
+h1{font-size:clamp(28px,4.2vw,44px);letter-spacing:-.01em}
+h2{font-size:24px;margin-bottom:6px}
+h3{font-size:17px;margin-bottom:8px}
+p{margin:0 0 10px}
+.lede{color:var(--muted);max-width:68ch;margin-top:8px}
+.math,.eq{font-family:"STIX Two Text","Times New Roman",serif}
+.math i,.eq i{font-style:italic}
+.eq{font-size:1.3em;text-align:center;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:10px 0}
+.hero-eq{font-family:"STIX Two Text","Times New Roman",serif;font-size:clamp(30px,5vw,52px);line-height:1.1;margin:4px 0 2px;white-space:nowrap;overflow-x:auto}
+.hero-eq .live{font-size:.48em;color:var(--muted);display:block;margin-top:6px;white-space:normal}
+
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:22px 0 22px;box-shadow:var(--shadow)}
+.tabs button{flex:0 0 auto;font:700 15px/1.2 "Atkinson Hyperlegible",Verdana,sans-serif;color:var(--muted);background:transparent;border:0;border-radius:10px;padding:10px 14px;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--btn);color:var(--btn-ink)}
+.tabs button span{opacity:.6;margin-right:6px}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+@media (max-width:560px){.card{padding:14px}.wrap{padding:20px 12px 48px}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow);min-width:0}
+.side{display:flex;flex-direction:column;gap:16px}
+.note{border-left:4px solid var(--force)}
+.note .code{color:var(--muted);font-size:14px}
+.try ol{padding-left:20px;margin:0}
+.try li{margin:0 0 10px}
+details{margin-top:4px;font-size:15px}
+summary{cursor:pointer;color:var(--force);font-weight:700}
+details p{margin:6px 0 0;color:var(--muted)}
+
+svg.fig{width:100%;height:auto;display:block;border-radius:10px;background:var(--panel);border:1px solid var(--line);touch-action:manipulation}
+.svgtxt{fill:var(--ink);font-family:"Atkinson Hyperlegible",Verdana,sans-serif;font-size:15px;paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.svgtxt.tc{fill:currentColor}
+.svgtxt.sm{font-size:13px}
+.svgtxt.b{font-weight:700}
+.c-force{color:var(--force)}.c-disp{color:var(--disp)}.c-pos{color:var(--pos)}.c-neg{color:var(--neg)}
+.c-muted{color:var(--muted)}.c-line{color:var(--line)}.c-ink{color:var(--ink)}.c-thermal{color:var(--thermal)}
+.stroke{stroke:currentColor;fill:none}.fill{fill:currentColor;stroke:none}
+.box{fill:var(--box);stroke:var(--box-edge);stroke-width:2}
+.gridline{stroke:var(--line);stroke-width:1}
+
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 24px;margin-top:16px}
+.ctrl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.ctrl label{font-weight:700;font-size:15px}
+.ctrl output{font-weight:700;color:var(--muted)}
+.ctrl input{grid-column:1/-1}
+input[type=range]{width:100%;accent-color:var(--force);margin:6px 0 0;height:28px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.btn{font:700 15px/1.2 "Atkinson Hyperlegible",Verdana,sans-serif;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.btn[aria-pressed="true"]{background:var(--sel);border-color:var(--force)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--force);outline-offset:2px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.stat .k{display:block;font-size:14px;color:var(--muted)}
+.stat .v{font-weight:700;font-size:21px}
+.chip{display:inline-block;padding:4px 11px;border-radius:999px;font-weight:700;font-size:15px}
+.chip.pos{background:var(--pos-soft);color:var(--pos)}
+.chip.neg{background:var(--neg-soft);color:var(--neg)}
+.chip.zero{background:var(--zero-soft);color:var(--zero)}
+.status{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+
+.meterwrap{margin-top:16px}
+.meterlab{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:4px}
+.meter{position:relative;height:20px;background:var(--panel);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.meter .fill{position:absolute;top:0;bottom:0;left:50%;width:0}
+.meter.center::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink)}
+.meter.left .fill{left:0}
+.fill.pos{background:var(--pos)}.fill.neg{background:var(--neg)}.fill.heat{background:var(--thermal)}
+
+.tablewrap{overflow-x:auto;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:700}
+tr.on td{background:var(--sel)}
+.log{list-style:none;margin:10px 0 0;padding:0;font-size:15px}
+.log li{padding:6px 0;border-bottom:1px dashed var(--line)}
+
+.quiz{display:grid;gap:16px}
+.q .opts{display:grid;gap:8px;margin-top:10px}
+.q .opt{text-align:left;font:400 16px/1.35 "Atkinson Hyperlegible",Verdana,sans-serif;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.q .opt:hover:not(:disabled){border-color:var(--force)}
+.q .opt:disabled{cursor:default}
+.q .opt.right{border-color:var(--pos);background:var(--pos-soft)}
+.q .opt.wrong{border-color:var(--neg);background:var(--neg-soft)}
+.q .fb{margin-top:10px;font-size:15px}
+.q .fb b{display:block}
+.score{font-size:20px;font-weight:700}
+.view[hidden]{display:none}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="lede" style="margin:0 0 6px;font-weight:700;color:var(--muted)">AP Physics 1, Unit 3</p>
+  <h1>Topic 3.2: Work</h1>
+  <p class="lede">Explore each idea from your notes. Move the sliders, run the animations, and work through the challenges beside each one. The last tab checks your understanding.</p>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" data-view="formula"><span>1</span>W = Fd cos θ</button>
+  <button role="tab" data-view="zero-work"><span>2</span>Zero work</button>
+  <button role="tab" data-view="work-energy"><span>3</span>Work–energy theorem</button>
+  <button role="tab" data-view="paths"><span>4</span>Paths and friction</button>
+  <button role="tab" data-view="graph"><span>5</span>Work from a graph</button>
+  <button role="tab" data-view="check"><span>6</span>Check yourself</button>
+</nav>
+
+<!-- ============ 1. FORMULA ============ -->
+<section class="view" data-view="formula" hidden>
+<div class="grid">
+  <div class="card">
+    <div class="hero-eq" aria-live="polite"><i>W</i> = <i>F</i> <i>d</i> cos <i>θ</i>
+      <span class="live" id="f-live"></span></div>
+    <svg id="f-svg" class="fig" viewBox="0 0 720 300" role="img" aria-label="A box on a floor with a force arrow at angle theta and a displacement arrow"></svg>
+    <div class="controls">
+      <div class="ctrl"><label for="f-F">Force F</label><output id="f-F-out"></output><input id="f-F" type="range" min="0" max="50" step="1" value="30"></div>
+      <div class="ctrl"><label for="f-th">Angle θ between F and d</label><output id="f-th-out"></output><input id="f-th" type="range" min="0" max="180" step="1" value="35"></div>
+      <div class="ctrl"><label for="f-d">Displacement d</label><output id="f-d-out"></output><input id="f-d" type="range" min="1" max="10" step="0.5" value="6"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" id="f-play">Slide the box</button>
+      <button class="btn" data-th="0">θ = 0°</button>
+      <button class="btn" data-th="90">θ = 90°</button>
+      <button class="btn" data-th="180">θ = 180°</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="k">cos θ</span><span class="v" id="f-cos"></span></div>
+      <div class="stat"><span class="k">F<sub>∥</sub> = F cos θ</span><span class="v" id="f-fpar"></span></div>
+      <div class="stat"><span class="k">Work W</span><span class="v" id="f-W"></span></div>
+      <div class="stat"><span class="k">Sign of work</span><span id="f-chip" class="chip"></span></div>
+    </div>
+    <div class="meterwrap">
+      <div style="font-weight:700;font-size:15px;margin-bottom:6px">Energy transferred to the box so far: <span id="f-done"></span></div>
+      <div class="meter center"><div class="fill" id="f-meter"></div></div>
+      <div class="meterlab"><span>−500 J (out of the box)</span><span>0</span><span>+500 J (into the box)</span></div>
+    </div>
+    <div class="tablewrap">
+      <table id="f-table">
+        <thead><tr><th>Angle between F and d</th><th>cos θ</th><th>Work</th><th>Effect on energy</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>0° ≤ θ &lt; 90°</td><td>positive</td><td>Positive</td><td>Energy transferred in</td><td>Gravity on a falling ball</td></tr>
+          <tr><td>θ = 90°</td><td>0</td><td>Zero</td><td>No energy transferred</td><td>Normal force on a box sliding across a floor</td></tr>
+          <tr><td>90° &lt; θ ≤ 180°</td><td>negative</td><td>Negative</td><td>Energy transferred out</td><td>Kinetic friction on a sliding box</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="card note">
+      <h3>From your notes</h3>
+      <p>Work is energy transferred into or out of a system by a force exerted over a distance. Only the part of the force <b>parallel</b> to the displacement does work.</p>
+      <p class="eq"><i>W</i> = <i>F</i><sub>∥</sub><i>d</i> = <i>Fd</i> cos <i>θ</i></p>
+      <p>Work is a scalar: positive, negative, or zero. Units: N·m = J.</p>
+      <p class="code">3.2.A.1, 3.2.A.2</p>
+    </div>
+    <div class="card try">
+      <h3>Try it</h3>
+      <ol>
+        <li>Watch the dashed arrows as you change θ. Which dashed arrow is F<sub>∥</sub>, and which one never does work?</li>
+        <li>Set F = 40 N and d = 5.0 m. Find the angle that makes W = +100 J.
+          <details><summary>Check</summary><p>cos θ = 100 ÷ (40 × 5) = 0.5, so θ = 60°.</p></details></li>
+        <li>Find an angle that gives W = −100 J with the same F and d. How is it related to your first angle?
+          <details><summary>Check</summary><p>θ = 120°. cos 120° = −0.5. The parallel part now points against the motion.</p></details></li>
+        <li>Set θ = 90° and drag the force slider all the way up. Why doesn’t W change?</li>
+      </ol>
+    </div>
+  </aside>
+</div>
+</section>
+
+<!-- ============ 2. ZERO WORK ============ -->
+<section class="view" data-view="zero-work" hidden>
+<div class="two">
+  <div class="card">
+    <h2>A force perpendicular to the motion</h2>
+    <p style="color:var(--muted)">A 0.50 kg ball moves at 2.0 m/s. A constant-size 2.0 N force acts on it. You choose the angle between the force and the ball’s velocity.</p>
+    <svg id="c-svg" class="fig" viewBox="0 0 420 420" role="img" aria-label="Ball moving under a force at an adjustable angle to its velocity"></svg>
+    <div class="controls">
+      <div class="ctrl"><label for="c-phi">Angle between F and velocity</label><output id="c-phi-out"></output><input id="c-phi" type="range" min="45" max="135" step="5" value="90"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" id="c-play">Play</button>
+      <button class="btn" id="c-reset">Reset</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="k">Speed</span><span class="v" id="c-v"></span></div>
+      <div class="stat"><span class="k">Kinetic energy K</span><span class="v" id="c-K"></span></div>
+      <div class="stat"><span class="k">Work done by F</span><span class="v" id="c-W"></span></div>
+    </div>
+    <div class="status" id="c-msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>No displacement, no work</h2>
+    <p style="color:var(--muted)">You hold a 10 kg box. Your hands push up on it with 98 N. Try each action and watch the work you do <b>on the box</b>.</p>
+    <svg id="h-svg" class="fig" viewBox="0 0 380 270" role="img" aria-label="A box being held, lifted, or carried"></svg>
+    <div class="btnrow">
+      <button class="btn primary" id="h-hold">Hold still for 10 s</button>
+      <button class="btn" id="h-lift">Lift 1.0 m</button>
+      <button class="btn" id="h-carry">Carry 3.0 m sideways</button>
+      <button class="btn" id="h-reset">Reset</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="k">Time held</span><span class="v" id="h-t"></span></div>
+      <div class="stat"><span class="k">Total work on the box</span><span class="v" id="h-W"></span></div>
+    </div>
+    <div class="meterwrap">
+      <div style="font-weight:700;font-size:15px;margin-bottom:6px">How tired your arms feel</div>
+      <div class="meter left"><div class="fill heat" id="h-fat"></div></div>
+    </div>
+    <ul class="log" id="h-log"></ul>
+  </div>
+</div>
+<div class="grid" style="margin-top:20px">
+  <div class="card note">
+    <h3>From your notes</h3>
+    <p>A perpendicular force can change the <b>direction</b> of motion without changing kinetic energy (3.2.A.3.ii). Examples: tension on a ball in uniform circular motion, gravity on a satellite in a circular orbit.</p>
+    <p>No displacement means no work. Holding a heavy box still does zero work on the box, even though your muscles get tired. (Your muscles use chemical energy inside your body, but none of it is transferred to the box.)</p>
+  </div>
+  <div class="card try">
+    <h3>Try it</h3>
+    <ol>
+      <li>At exactly 90°, does the ball’s speed ever change? What does change?</li>
+      <li>Set the angle to 60°, then to 120°. Describe the path each time and connect it to the sign of the work.</li>
+      <li>Carry the box sideways. Why is the work zero even though the box moved 3 m?
+        <details><summary>Check</summary><p>Your force is straight up and the displacement is sideways, so θ = 90° and cos 90° = 0.</p></details></li>
+    </ol>
+  </div>
+</div>
+</section>
+
+<!-- ============ 3. WORK-ENERGY ============ -->
+<section class="view" data-view="work-energy" hidden>
+<div class="grid">
+  <div class="card">
+    <h2>Net work = change in kinetic energy</h2>
+    <p class="eq">Δ<i>K</i> = Σ <i>W<sub>i</sub></i> = Σ <i>F</i><sub>∥,<i>i</i></sub> <i>d</i></p>
+    <svg id="w-svg" class="fig" viewBox="0 0 720 210" role="img" aria-label="A box sliding along a 5 meter track with force arrows"></svg>
+    <div class="controls">
+      <div class="ctrl"><label for="w-m">Mass m</label><output id="w-m-out"></output><input id="w-m" type="range" min="1" max="5" step="0.5" value="2"></div>
+      <div class="ctrl"><label for="w-vi">Starting speed vᵢ (to the right)</label><output id="w-vi-out"></output><input id="w-vi" type="range" min="0" max="6" step="0.5" value="3"></div>
+      <div class="ctrl"><label for="w-Fa">Applied force (+ is to the right)</label><output id="w-Fa-out"></output><input id="w-Fa" type="range" min="-20" max="20" step="1" value="8"></div>
+      <div class="ctrl"><label for="w-f">Kinetic friction</label><output id="w-f-out"></output><input id="w-f" type="range" min="0" max="15" step="1" value="4"></div>
+    </div>
+    <div class="btnrow"><button class="btn primary" id="w-play">Play the motion</button></div>
+    <svg id="w-bars" class="fig" viewBox="0 0 720 262" style="margin-top:14px" role="img" aria-label="Energy bar chart: initial kinetic energy plus work by each force equals final kinetic energy"></svg>
+    <div class="eq" id="w-eq" style="font-size:1.1em"></div>
+    <div class="stats">
+      <div class="stat"><span class="k">Distance traveled</span><span class="v" id="w-D"></span></div>
+      <div class="stat"><span class="k">Speed now</span><span class="v" id="w-v"></span></div>
+      <div class="stat"><span class="k">What happens</span><span class="chip" id="w-chip"></span></div>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="card note">
+      <h3>From your notes</h3>
+      <p>The change in an object’s kinetic energy equals the net work done by all forces on it (3.2.A.4).</p>
+      <p>Positive net work: speeds up. Negative net work: slows down. Zero net work: constant speed.</p>
+      <p class="code">The box is modeled as an object: its center of mass and the points where forces act move the same distance, so only its kinetic energy can change (3.2.A.4.ii).</p>
+    </div>
+    <div class="card try">
+      <h3>Try it</h3>
+      <ol>
+        <li>Look at the normal force and gravity bars. Why are they always zero here?</li>
+        <li>Find settings where the box moves at constant speed even though two forces do work on it.
+          <details><summary>Check</summary><p>Make the applied force equal to the friction force. W<sub>app</sub> and W<sub>f</sub> cancel, so ΔK = 0.</p></details></li>
+        <li>Set vᵢ = 4 m/s, m = 2 kg, applied force 0, friction 4 N. Predict where the box stops, then play it.
+          <details><summary>Check</summary><p>Kᵢ = 16 J. Friction removes 4 J per meter, so it stops after 4.0 m.</p></details></li>
+        <li>Make the applied force negative while the box moves right. What sign is W<sub>app</sub>? Why?</li>
+      </ol>
+    </div>
+  </aside>
+</div>
+</section>
+
+<!-- ============ 4. PATHS ============ -->
+<section class="view" data-view="paths" hidden>
+<div class="grid">
+  <div class="card">
+    <h2>Does the path matter?</h2>
+    <p style="color:var(--muted)">Drag a 2.0 kg block from A along a rough surface (kinetic friction 5.0 N). Pick a path, run it, and compare the work done by gravity and by friction.</p>
+    <svg id="p-svg" class="fig" viewBox="0 0 640 370" role="img" aria-label="Three paths from point A, two ending at B and one closed loop back to A"></svg>
+    <div class="btnrow" id="p-pick">
+      <button class="btn" data-p="0" aria-pressed="true">Path 1: straight to B</button>
+      <button class="btn" data-p="1" aria-pressed="false">Path 2: long way to B</button>
+      <button class="btn" data-p="2" aria-pressed="false">Path 3: loop back to A</button>
+      <button class="btn primary" id="p-run">Run this path</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="k">Path length</span><span class="v" id="p-len"></span></div>
+      <div class="stat"><span class="k">Displacement from A</span><span class="v" id="p-disp"></span></div>
+      <div class="stat"><span class="k">Work by gravity</span><span class="v" id="p-Wg"></span></div>
+      <div class="stat"><span class="k">Work by friction</span><span class="v" id="p-Wf"></span></div>
+    </div>
+    <div class="meterwrap">
+      <div style="font-weight:700;font-size:15px;margin-bottom:6px">Thermal energy created by friction: <span id="p-heat"></span></div>
+      <div class="meter left"><div class="fill heat" id="p-heatbar"></div></div>
+    </div>
+    <div class="status" id="p-wrong"></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Path</th><th>Length</th><th>Displacement</th><th>W<sub>gravity</sub></th><th>W<sub>friction</sub></th></tr></thead>
+        <tbody id="p-table"></tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="card note">
+      <h3>From your notes</h3>
+      <p style="font-size:14px;color:var(--muted)">Conservative: gravity, spring force. Nonconservative: friction, air resistance.</p>
+      <table style="font-size:14px">
+        <tr><th></th><th>Conserv&shy;ative</th><th>Non&shy;conserv&shy;ative</th></tr>
+        <tr><td>Depends on path?</td><td>No</td><td>Yes</td></tr>
+        <tr><td>Closed loop work</td><td>Zero</td><td>Not zero</td></tr>
+        <tr><td>Potential energy?</td><td>Yes</td><td>No</td></tr>
+      </table>
+      <p style="margin-top:10px">Friction removes mechanical energy over the <b>full path length</b>, not the straight-line displacement (3.2.A.4.iii):</p>
+      <p class="eq">Δ<i>E</i><sub>mech</sub> = −<i>F<sub>f</sub></i> × (path length)</p>
+    </div>
+    <div class="card try">
+      <h3>Try it</h3>
+      <ol>
+        <li>Run Paths 1 and 2. Which quantity is the same for both? Which is different?</li>
+        <li>During Path 3, watch W<sub>gravity</sub>. It goes negative and then comes back. Why does it end at exactly zero?</li>
+        <li>For Path 3 the displacement is 0. Why is the friction work still large?
+          <details><summary>Check</summary><p>Friction opposes motion at every step of the path, so it takes energy out the whole way around. Nothing gives it back.</p></details></li>
+      </ol>
+    </div>
+  </aside>
+</div>
+</section>
+
+<!-- ============ 5. GRAPH ============ -->
+<section class="view" data-view="graph" hidden>
+<div class="grid">
+  <div class="card">
+    <h2>Work is the area under F<sub>∥</sub> vs. x</h2>
+    <p style="color:var(--muted)">Drag the round handles up and down to reshape the force. Area above the axis is positive work; area below is negative work.</p>
+    <svg id="g-svg" class="fig" viewBox="0 0 640 380" role="img" aria-label="Graph of parallel force versus position with draggable points and shaded area"></svg>
+    <div class="controls">
+      <div class="ctrl"><label for="g-x">Add up work from 0 to x</label><output id="g-x-out"></output><input id="g-x" type="range" min="0" max="10" step="0.1" value="10"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn" data-g="0">Constant push</button>
+      <button class="btn" data-g="1">Spring-like stretch</button>
+      <button class="btn" data-g="2">Friction only</button>
+      <button class="btn" data-g="3">Push, then brake</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="k">Area above axis, 0 to x</span><span class="v c-pos" id="g-pos" style="color:var(--pos)"></span></div>
+      <div class="stat"><span class="k">Area below axis, 0 to x</span><span class="v" id="g-neg" style="color:var(--neg)"></span></div>
+      <div class="stat"><span class="k">Net work, 0 to x</span><span class="v" id="g-net"></span></div>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="card note">
+      <h3>From your notes</h3>
+      <p>Work equals the area under a graph of F<sub>∥</sub> vs. displacement. This works even when the force changes (3.2.A.5).</p>
+      <p>Area above the axis is positive work; area below the axis is negative work.</p>
+      <p class="code">Handles are keyboard-friendly too: focus one with Tab and use the up and down arrow keys.</p>
+    </div>
+    <div class="card try">
+      <h3>Try it</h3>
+      <ol>
+        <li>Choose “Spring-like stretch.” The force changes, so you can’t just use F × d. What shape is the area, and what is the work?
+          <details><summary>Check</summary><p>A triangle: ½ × 10 m × 20 N = 100 J.</p></details></li>
+        <li>Shape a graph where the net work from 0 to 10 m is exactly 0 J, but the force is not zero everywhere.</li>
+        <li>On “Push, then brake,” slide x from 0 to 10. Where is the net work largest? What is the object’s speed doing there?</li>
+      </ol>
+    </div>
+  </aside>
+</div>
+</section>
+
+<!-- ============ 6. CHECK ============ -->
+<section class="view" data-view="check" hidden>
+<div class="grid">
+  <div class="quiz" id="quiz"></div>
+  <aside class="side">
+    <div class="card">
+      <h3>Your score</h3>
+      <p class="score" id="q-score">0 of 8</p>
+      <p style="color:var(--muted)" id="q-left">8 questions left</p>
+      <button class="btn" id="q-reset">Start over</button>
+    </div>
+    <div class="card note">
+      <h3>Common misconceptions</h3>
+      <p><b>“Any force on a moving object does work.”</b> False: a force perpendicular to the motion does zero work.</p>
+      <p><b>“Negative work means the force points in the negative direction.”</b> False: it means the force has a component opposite the displacement.</p>
+      <p><b>“Friction work uses displacement.”</b> False: friction dissipates energy along the entire path length.</p>
+    </div>
+  </aside>
+</div>
+</section>
+
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(p,x,y,str,cls,anchor,extra){const t=el("text",{x,y,class:"svgtxt"+(cls?" tc "+cls:"")+(extra?" "+extra:""),"text-anchor":anchor||"start"},p);t.textContent=str;return t;}
+function txtSub(p,x,y,main,sub,cls,anchor,extra){const t=el("text",{x,y,class:"svgtxt"+(cls?" tc "+cls:"")+(extra?" "+extra:""),"text-anchor":anchor||"start"},p);
+  const a=el("tspan",{},t);a.textContent=main;const b=el("tspan",{dy:4,"font-size":"0.75em"},t);b.textContent=sub;return t;}
+function arrow(p,x1,y1,x2,y2,cls,w,head,dash){
+  w=w||3;head=head||12;const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);if(L<2)return null;
+  const g=el("g",{class:cls},p);head=Math.min(head,L*.6);
+  const ux=dx/L,uy=dy/L,hx=x2-ux*head,hy=y2-uy*head;
+  const ln=el("line",{x1,y1,x2:hx,y2:hy,class:"stroke","stroke-width":w,"stroke-linecap":"round"},g);
+  if(dash)ln.setAttribute("stroke-dasharray",dash);
+  const hw=head*.55,px=-uy*hw,py=ux*hw;
+  el("path",{d:`M${x2} ${y2}L${hx+px} ${hy+py}L${hx-px} ${hy-py}Z`,class:"fill"},g);return g;}
+function fmt(v,dp){if(dp===undefined)dp=1;let s=(Math.abs(v)<0.5*Math.pow(10,-dp)?0:v).toFixed(dp);return s.replace("-","−");}
+function sgn(v,dp){const s=fmt(v,dp);return (parseFloat(s.replace("−","-"))>0?"+":"")+s;}
+function cosd(a){const c=Math.cos(a*Math.PI/180);return Math.abs(c)<1e-9?0:c;}
+function setChip(e,val,labels){labels=labels||["Positive work","Zero work","Negative work"];const s=Math.abs(val)<1e-9?0:Math.sign(val);
+  e.className="chip "+(s>0?"pos":s<0?"neg":"zero");e.textContent=s>0?labels[0]:s<0?labels[2]:labels[1];}
+function setCenterMeter(fill,val,max){const pct=Math.min(1,Math.abs(val)/max)*50;fill.style.width=pct+"%";
+  fill.style.left=(val<0?50-pct:50)+"%";fill.className="fill "+(val<0?"neg":"pos");}
+function bindRange(id,fn,show){const r=$("#"+id),o=$("#"+id+"-out");const up=()=>{o.textContent=show(+r.value);fn(+r.value);};r.addEventListener("input",up);o.textContent=show(+r.value);return r;}
+const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- routing ---------- */
+const VIEWS=["formula","zero-work","work-energy","paths","graph","check"];
+function showView(){let v=(location.hash||"").slice(1);if(!VIEWS.includes(v))v="formula";
+  $$(".view").forEach(s=>s.hidden=s.dataset.view!==v);
+  $$(".tabs button").forEach(b=>{const on=b.dataset.view===v;b.setAttribute("aria-selected",on?"true":"false");
+    if(on){const n=b.parentElement;n.scrollLeft=Math.max(0,b.offsetLeft-n.clientWidth/2+b.offsetWidth/2);}});
+  if(v!=="zero-work"&&C.running){C.running=false;updCBtn();}}
+$$(".tabs button").forEach(b=>b.addEventListener("click",()=>{location.hash=b.dataset.view;}));
+window.addEventListener("hashchange",showView);
+
+/* =========================================================
+   1. W = F d cos θ
+   ========================================================= */
+const S1={F:30,th:35,d:6,s:0,raf:null};
+const PX1=45,X01=170,FLOOR1=222,BW1=60;
+function draw1(){
+  const svg=$("#f-svg");svg.innerHTML="";
+  el("line",{x1:20,y1:FLOOR1,x2:700,y2:FLOOR1,class:"c-muted stroke","stroke-width":2},svg);
+  for(let x=28;x<700;x+=16)el("line",{x1:x,y1:FLOOR1,x2:x-8,y2:FLOOR1+8,class:"c-line stroke","stroke-width":1.5},svg);
+  const endX=X01+S1.d*PX1, bx=X01+S1.s*PX1;
+  el("rect",{x:endX,y:FLOOR1-BW1,width:BW1,height:BW1,rx:6,class:"c-muted stroke","stroke-dasharray":"5 5","stroke-width":1.5},svg);
+  if(S1.s>0.01)el("rect",{x:X01,y:FLOOR1-BW1,width:BW1,height:BW1,rx:6,class:"c-line stroke","stroke-dasharray":"3 5","stroke-width":1.5},svg);
+  el("rect",{x:bx,y:FLOOR1-BW1,width:BW1,height:BW1,rx:6,class:"box"},svg);
+  const ay=FLOOR1+34;
+  arrow(svg,X01+BW1/2,ay,endX+BW1/2,ay,"c-disp",3.5,13);
+  txt(svg,(X01+endX)/2+BW1/2,ay+24,`displacement d = ${fmt(S1.d,1)} m`,"c-disp","middle","b");
+  const cx=bx+BW1/2,cy=FLOOR1-BW1/2,th=S1.th*Math.PI/180,L=S1.F*3.6,c=cosd(S1.th);
+  const fx=cx+L*Math.cos(th),fy=cy-L*Math.sin(th),parX=cx+L*c;
+  if(L>0){
+    const pcls=c>0?"c-pos":c<0?"c-neg":"c-muted";
+    // reference line along d
+    el("line",{x1:cx-70,y1:cy,x2:cx+90,y2:cy,class:"c-muted stroke","stroke-width":1,"stroke-dasharray":"2 4"},svg);
+    if(Math.abs(L*c)>3)arrow(svg,cx,cy,parX,cy,pcls,3,11,"7 5");
+    if(Math.abs(L*Math.sin(th))>3)arrow(svg,parX,cy,fx,fy,"c-muted",2,10,"4 4");
+    arrow(svg,cx,cy,fx,fy,"c-force",4.5,15);
+    const r=36;
+    if(S1.th>0)el("path",{d:`M${cx+r} ${cy}A${r} ${r} 0 0 0 ${cx+r*Math.cos(th)} ${cy-r*Math.sin(th)}`,class:"c-ink stroke","stroke-width":1.5},svg);
+    const mid=th/2;
+    if(S1.th>8)txt(svg,cx+54*Math.cos(mid),cy-54*Math.sin(mid)+5,"θ","c-ink","middle","b");
+    const lx=fx+16*Math.cos(th),ly=fy-16*Math.sin(th)+5;
+    txt(svg,lx,ly,`F = ${S1.F} N`,"c-force",Math.cos(th)>=0.2?"start":Math.cos(th)<=-0.2?"end":"middle","b");
+    const lab="∥ = "+fmt(S1.F*c,1)+" N";
+    if(Math.abs(L*c)>3){const out=Math.max(Math.abs(L*c),BW1/2+4)*Math.sign(c);txtSub(svg,cx+out+Math.sign(c)*8,cy+20,"F",lab,pcls,c>0?"start":"end","b");}
+    else txtSub(svg,cx+BW1/2+8,cy+20,"F","∥ = 0","c-muted","start","b");
+  }
+}
+function upd1(){
+  const c=cosd(S1.th),Fp=S1.F*c,W=Fp*S1.d,done=Fp*S1.s;
+  $("#f-cos").textContent=fmt(c,3);
+  $("#f-fpar").textContent=fmt(Fp,1)+" N";
+  $("#f-W").textContent=sgn(W,1)+" J";
+  $("#f-live").textContent=`= (${S1.F} N)(${fmt(S1.d,1)} m)(cos ${S1.th}°) = ${sgn(W,1)} J`;
+  setChip($("#f-chip"),W);
+  $("#f-done").textContent=sgn(done,1)+" J";
+  setCenterMeter($("#f-meter"),done,500);
+  const idx=S1.th<90?0:S1.th===90?1:2;
+  $$("#f-table tbody tr").forEach((tr,i)=>tr.classList.toggle("on",i===idx));
+  draw1();
+}
+function stop1(){if(S1.raf)cancelAnimationFrame(S1.raf);S1.raf=null;S1.s=0;}
+bindRange("f-F",v=>{stop1();S1.F=v;upd1();},v=>v+" N");
+bindRange("f-th",v=>{stop1();S1.th=v;upd1();},v=>v+"°");
+bindRange("f-d",v=>{stop1();S1.d=v;upd1();},v=>fmt(v,1)+" m");
+$$("[data-th]").forEach(b=>b.addEventListener("click",()=>{const r=$("#f-th");r.value=b.dataset.th;r.dispatchEvent(new Event("input"));}));
+$("#f-play").addEventListener("click",()=>{
+  stop1();if(reduceMotion){S1.s=S1.d;upd1();return;}
+  const t0=performance.now(),dur=700+S1.d*170;
+  const step=t=>{const u=Math.min(1,(t-t0)/dur);S1.s=S1.d*u;upd1();if(u<1)S1.raf=requestAnimationFrame(step);else S1.raf=null;};
+  S1.raf=requestAnimationFrame(step);
+});
+
+/* =========================================================
+   2a. Perpendicular force sim
+   ========================================================= */
+const C={m:0.5,R:1,v0:2,F:2,phi:90,x:1,y:0,v:2,h:Math.PI/2,W:0,trail:[],running:false,status:""};
+const SC=100,CX=210,CY=210;
+function resetC(){C.x=C.R;C.y=0;C.v=C.v0;C.h=Math.PI/2;C.W=0;C.trail=[[C.x,C.y]];C.status="";drawC();}
+function stepC(dt){
+  const a=C.F/C.m,at=a*cosd(C.phi),an=a*Math.sin(C.phi*Math.PI/180);
+  const v1=C.v;let v2=Math.max(0,v1+at*dt);const vm=(v1+v2)/2;
+  const dh=vm>1e-6?an/vm*dt:0,hm=C.h+dh/2;
+  C.x+=vm*Math.cos(hm)*dt;C.y+=vm*Math.sin(hm)*dt;C.h+=dh;
+  C.W+=0.5*C.m*(v2*v2-v1*v1);C.v=v2;}
+function loopC(){
+  if(!C.running)return;
+  for(let i=0;i<8;i++)stepC(1/480);
+  C.trail.push([C.x,C.y]);if(C.trail.length>1200)C.trail.shift();
+  if(C.v<0.06){C.running=false;C.status="stopped";}
+  else if(Math.hypot(C.x,C.y)>1.95){C.running=false;C.status="out";}
+  drawC();if(C.running)requestAnimationFrame(loopC);else updCBtn();}
+function updCBtn(){$("#c-play").textContent=C.running?"Pause":"Play";}
+function drawC(){
+  const svg=$("#c-svg");svg.innerHTML="";
+  const X=x=>CX+x*SC,Y=y=>CY-y*SC;
+  el("circle",{cx:CX,cy:CY,r:C.R*SC,class:"c-line stroke","stroke-width":1.5,"stroke-dasharray":"5 6"},svg);
+  if(C.trail.length>1)el("polyline",{points:C.trail.map(p=>X(p[0])+","+Y(p[1])).join(" "),class:"c-muted stroke","stroke-width":2,opacity:.7},svg);
+  el("circle",{cx:CX,cy:CY,r:4,class:"c-ink fill"},svg);
+  const bx=X(C.x),by=Y(C.y);
+  if(C.phi===90)el("line",{x1:CX,y1:CY,x2:bx,y2:by,class:"c-muted stroke","stroke-width":1.5},svg);
+  const vl=Math.min(110,28*C.v+8);
+  if(C.v>0.06)arrow(svg,bx,by,bx+vl*Math.cos(C.h),by-vl*Math.sin(C.h),"c-disp",3.5,12);
+  const fa=C.h+C.phi*Math.PI/180;
+  arrow(svg,bx,by,bx+70*Math.cos(fa),by-70*Math.sin(fa),"c-force",3.5,12);
+  el("circle",{cx:bx,cy:by,r:10,class:"box"},svg);
+  if(C.v>0.06)txt(svg,bx+(vl+14)*Math.cos(C.h),by-(vl+14)*Math.sin(C.h)+5,"v","c-disp","middle","b");
+  const lf=52,po=15;txt(svg,bx+lf*Math.cos(fa)+po*Math.cos(fa+Math.PI/2),by-lf*Math.sin(fa)-po*Math.sin(fa+Math.PI/2)+5,"F","c-force","middle","b");
+  txt(svg,14,26,"dashed circle: the starting circular path","c-muted","start","sm");
+  // readouts
+  const K=0.5*C.m*C.v*C.v;
+  $("#c-v").textContent=fmt(C.v,2)+" m/s";
+  $("#c-K").textContent=fmt(K,2)+" J";
+  $("#c-W").textContent=sgn(C.W,2)+" J";
+  let msg;
+  if(C.phi===90)msg="<b>F is perpendicular to v.</b> cos 90° = 0, so the force does zero work. The speed and K never change; only the direction of motion changes. This is uniform circular motion, like tension on a ball on a string.";
+  else if(C.phi<90)msg=`<b>F has a component along v</b> (angle ${C.phi}° &lt; 90°). Positive work: K grows, the ball speeds up, and the path spirals outward.`;
+  else msg=`<b>F has a component opposite v</b> (angle ${C.phi}° &gt; 90°). Negative work: K shrinks and the ball slows down.`;
+  if(C.status==="stopped")msg+=" <b>The ball has stopped:</b> negative work removed all of its kinetic energy. Press Reset.";
+  if(C.status==="out")msg+=" The ball left the screen. Press Reset to run it again.";
+  msg+=" Notice that W always equals the change in K.";
+  $("#c-msg").innerHTML=msg;
+}
+bindRange("c-phi",v=>{C.phi=v;C.running=false;updCBtn();resetC();},v=>v+"°");
+$("#c-play").addEventListener("click",()=>{if(C.status)resetC();C.running=!C.running;updCBtn();if(C.running)requestAnimationFrame(loopC);});
+$("#c-reset").addEventListener("click",()=>{C.running=false;updCBtn();resetC();});
+
+/* =========================================================
+   2b. Hold / lift / carry
+   ========================================================= */
+const H={x:0,h:0,t:0,W:0,fat:0,busy:false,log:[]};
+function drawH(){
+  const svg=$("#h-svg");svg.innerHTML="";
+  const base=210,floor=240,BW=52,X=x=>90+x*58,Yb=h=>base-h*70;
+  el("line",{x1:10,y1:floor,x2:370,y2:floor,class:"c-muted stroke","stroke-width":2},svg);
+  // ruler
+  el("line",{x1:40,y1:base,x2:40,y2:base-105,class:"c-muted stroke","stroke-width":1.5},svg);
+  for(let i=0;i<=3;i++){const y=base-i*35;el("line",{x1:34,y1:y,x2:46,y2:y,class:"c-muted stroke","stroke-width":1.5},svg);
+    txt(svg,30,y+4,(i*0.5).toFixed(1),"c-muted","end","sm");}
+  txt(svg,14,base-118,"height (m)","c-muted","start","sm");
+  el("line",{x1:50,y1:base,x2:370,y2:base,class:"c-line stroke","stroke-width":1,"stroke-dasharray":"4 5"},svg);
+  const bx=X(H.x),by=Yb(H.h)-BW;
+  el("rect",{x:bx,y:by,width:BW,height:BW,rx:5,class:"box"},svg);
+  txt(svg,bx+BW/2,by+BW/2+5,"10 kg","c-ink","middle","sm");
+  arrow(svg,bx+BW/2-12,by,bx+BW/2-12,by-52,"c-force",3.5,11);
+  txtSub(svg,bx+BW/2-6,by-38,"F","you = 98 N","c-force","start","sm");
+  arrow(svg,bx+BW/2+12,by+BW,bx+BW/2+12,by+BW+26,"c-muted",2.5,9);
+  txt(svg,bx+BW/2+20,by+BW+24,"mg","c-muted","start","sm");
+  $("#h-t").textContent=H.t+" s";
+  $("#h-W").textContent=sgn(H.W,0)+" J";
+  $("#h-fat").style.width=Math.min(100,H.fat)+"%";
+  $("#h-log").innerHTML=H.log.slice(-5).map(s=>"<li>"+s+"</li>").join("");
+  $("#h-lift").textContent=H.h>0.5?"Lower 1.0 m":"Lift 1.0 m";
+  $("#h-carry").textContent=H.x>1.5?"Carry 3.0 m back":"Carry 3.0 m sideways";
+  $$("#h-hold,#h-lift,#h-carry").forEach(b=>b.disabled=H.busy);
+}
+function animH(dur,tick,done){H.busy=true;drawH();if(reduceMotion){tick(1);H.busy=false;done();drawH();return;}
+  const t0=performance.now();const f=t=>{const u=Math.min(1,(t-t0)/dur);tick(u);drawH();if(u<1)requestAnimationFrame(f);else{H.busy=false;done();drawH();}};requestAnimationFrame(f);}
+$("#h-hold").addEventListener("click",()=>{const t0=H.t,f0=H.fat;
+  animH(1500,u=>{H.t=Math.round(t0+10*u);H.fat=f0+22*u;},()=>{H.log.push("Held still 10 s: d = 0, so W = 0 J");});});
+$("#h-lift").addEventListener("click",()=>{const up=H.h<0.5,h0=H.h,f0=H.fat;
+  animH(1100,u=>{H.h=up?h0+u:h0-u;H.fat=f0+15*u;},()=>{H.h=up?1:0;const w=up?98:-98;H.W+=w;
+    H.log.push(up?"Lifted 1.0 m: θ = 0°, W = (98 N)(1.0 m) = +98 J":"Lowered 1.0 m: θ = 180°, W = −98 J");});});
+$("#h-carry").addEventListener("click",()=>{const fwd=H.x<1.5,x0=H.x,f0=H.fat;
+  animH(1500,u=>{H.x=fwd?x0+3*u:x0-3*u;H.fat=f0+18*u;},()=>{H.x=fwd?3:0;H.log.push("Carried 3.0 m sideways: θ = 90°, so W = 0 J");});});
+$("#h-reset").addEventListener("click",()=>{Object.assign(H,{x:0,h:0,t:0,W:0,fat:0,log:[]});drawH();});
+
+/* =========================================================
+   3. Work–energy theorem
+   ========================================================= */
+const W3={m:2,vi:3,Fa:8,f:4,s:5,raf:null};
+const TRACK=5,PX3=100,LEFT3=90,FLOOR3=150,BW3=56;
+function solve3(){
+  const {m,vi,Fa,f}=W3,Ki=0.5*m*vi*vi;
+  let dir;
+  if(vi>0)dir=1;else if(Fa>f)dir=1;else if(Fa<-f)dir=-1;else return {stuck:true,Ki,dir:0,D:0,a:0,T:0};
+  const Falong=Fa*dir-f,a=Falong/m;
+  let D=TRACK,stopped=false;
+  if(Falong<0){const Ds=Ki/(-Falong);if(Ds<TRACK){D=Ds;stopped=true;}}
+  let T;
+  if(stopped)T=vi/(-a);else if(Math.abs(a)<1e-9)T=D/vi;else T=(-vi+Math.sqrt(vi*vi+2*a*D))/a;
+  return {stuck:false,Ki,dir,D,a,stopped,T,Falong};
+}
+function render3(){
+  const r=solve3(),{m,vi,Fa,f}=W3,s=r.stuck?0:Math.min(W3.s,r.D);
+  const Wa=r.stuck?0:Fa*r.dir*s,Wf=r.stuck?0:-f*s,Wn=0,Wg=0,Wnet=Wa+Wf;
+  const K=Math.max(0,r.Ki+Wnet),v=Math.sqrt(2*K/m);
+  // scene
+  const svg=$("#w-svg");svg.innerHTML="";
+  el("line",{x1:20,y1:FLOOR3,x2:700,y2:FLOOR3,class:"c-muted stroke","stroke-width":2},svg);
+  for(let x=28;x<700;x+=14)el("line",{x1:x,y1:FLOOR3,x2:x-7,y2:FLOOR3+7,class:"c-line stroke","stroke-width":1.5},svg);
+  for(let i=0;i<=TRACK;i++){const x=LEFT3+BW3/2+i*PX3;el("line",{x1:x,y1:FLOOR3+12,x2:x,y2:FLOOR3+22,class:"c-muted stroke","stroke-width":1.5},svg);
+    txt(svg,x,FLOOR3+40,i+" m","c-muted","middle","sm");}
+  const start=r.dir<0?LEFT3+TRACK*PX3:LEFT3;
+  const bx=start+(r.dir||1)*s*PX3,cx=bx+BW3/2,cy=FLOOR3-BW3/2;
+  el("rect",{x:bx,y:FLOOR3-BW3,width:BW3,height:BW3,rx:6,class:"box"},svg);
+  txt(svg,bx+5,FLOOR3-BW3+15,fmt(m,1)+" kg","c-ink","start","sm");
+  const N=m*9.8;
+  arrow(svg,cx,FLOOR3-BW3,cx,FLOOR3-BW3-40,"c-muted",2.5,10);
+  txt(svg,cx+8,FLOOR3-BW3-28,"N = "+fmt(N,1)+" N","c-muted","start","sm");
+  arrow(svg,cx,cy+4,cx,cy+44,"c-muted",2.5,10);
+  txt(svg,cx+8,cy+44,"mg","c-muted","start","sm");
+  if(Fa!==0){const sd=Math.sign(Fa),x1=cx+sd*BW3/2,x2=x1+Fa*4.5;arrow(svg,x1,cy-8,x2,cy-8,"c-force",3.5,12);
+    txtSub(svg,x2+sd*6,cy-3,"F","app","c-force",sd>0?"start":"end","b");}
+  let fr=0,fdir=0;if(r.stuck){fr=Math.abs(Fa);fdir=-Math.sign(Fa);}else{fr=f;fdir=-r.dir;}
+  if(fr>0&&fdir!==0){const x1=cx+fdir*BW3/2,x2=x1+fdir*fr*4.5;arrow(svg,x1,FLOOR3-6,x2,FLOOR3-6,"c-neg",3.5,12);
+    txt(svg,x2+fdir*6,FLOOR3-1,r.stuck?"f (static)":"f","c-neg",fdir>0?"start":"end","b");}
+  if(r.stopped&&s>=r.D-1e-6)txt(svg,cx,FLOOR3-BW3-52,"stopped","c-neg","middle","b");
+  // bars
+  const bs=$("#w-bars");bs.innerHTML="";
+  const fin=r.stuck?{Wa:0,Wf:0,K:r.Ki}:{Wa:Fa*r.dir*r.D,Wf:-f*r.D,K:Math.max(0,r.Ki+(Fa*r.dir-f)*r.D)};
+  const mxP=Math.max(1,r.Ki,fin.K,fin.Wa),mxN=Math.max(1,-fin.Wa,-fin.Wf);
+  const SCL=Math.min(2.2,150/(mxP+mxN)),Z=60+mxP*SCL;
+  el("line",{x1:30,y1:Z,x2:700,y2:Z,class:"c-ink stroke","stroke-width":1.5},bs);
+  const items=[["K","i",r.Ki,"k"],["W","app",Wa,"w"],["W","f",Wf,"w"],["W","N",Wn,"w"],["W","g",Wg,"w"],["K","f",K,"k"]];
+  items.forEach((it,i)=>{const x=50+i*110,w=64,val=it[2],hgt=val*SCL;
+    const cls=it[3]==="k"?"c-disp":val>0?"c-pos":val<0?"c-neg":"c-muted";
+    if(Math.abs(hgt)>0.5)el("rect",{x,y:hgt>0?Z-hgt:Z,width:w,height:Math.abs(hgt),rx:3,class:cls+" fill",opacity:it[3]==="k"?.85:1},bs);
+    txt(bs,x+w/2,hgt>=0?Z-hgt-8:Z-hgt+18,(it[3]==="k"?fmt(val,1):sgn(val,1))+" J",cls,"middle","b sm");
+    txtSub(bs,x+w/2-6,250,it[0],it[1],"c-ink","middle","b");
+    if(i<5){txt(bs,x+w+23,Z+6,i===0?"+":i===4?"=":"+","c-muted","middle","b");}
+  });
+  const tt=txt(bs,30,24,"Energy bar chart:  Kᵢ + ΣW = K","c-muted","start","sm");const ts=el("tspan",{dy:3,"font-size":"0.75em"},tt);ts.textContent="f";
+  // equation and stats
+  const dir=r.dir;
+  const thA=Fa===0||r.stuck?"":(Fa*dir>0?" (θ = 0°)":" (θ = 180°)");
+  $("#w-eq").innerHTML=`Δ<i>K</i> = <i>W</i><sub>app</sub> + <i>W</i><sub>f</sub> + <i>W</i><sub>N</sub> + <i>W</i><sub>g</sub> = (${sgn(Wa,1)}) + (${sgn(Wf,1)}) + 0 + 0 = <b>${sgn(Wnet,1)} J</b><br><span style="font-size:.8em;color:var(--muted)">W<sub>app</sub> = ${Fa===0?"0":`(${Math.abs(Fa)} N)(${fmt(s,2)} m)`}${thA}; W<sub>f</sub> = −(${f} N)(${fmt(s,2)} m); N and mg are ⟂ to the motion</span>`;
+  $("#w-D").textContent=fmt(s,2)+" m";
+  $("#w-v").textContent=fmt(v,2)+" m/s";
+  const chip=$("#w-chip");
+  if(r.stuck){chip.className="chip zero";chip.textContent="Stays at rest";}
+  else if(r.stopped&&s>=r.D-1e-6){chip.className="chip neg";chip.textContent=`Stops after ${fmt(r.D,2)} m`;}
+  else setChip(chip,r.Falong,["Speeds up","Constant speed","Slows down"]);
+}
+function reset3(){if(W3.raf)cancelAnimationFrame(W3.raf);W3.raf=null;W3.s=TRACK;render3();}
+bindRange("w-m",v=>{W3.m=v;reset3();},v=>fmt(v,1)+" kg");
+bindRange("w-vi",v=>{W3.vi=v;reset3();},v=>fmt(v,1)+" m/s");
+bindRange("w-Fa",v=>{W3.Fa=v;reset3();},v=>sgn(v,0)+" N");
+bindRange("w-f",v=>{W3.f=v;reset3();},v=>v+" N");
+$("#w-play").addEventListener("click",()=>{
+  const r=solve3();if(r.stuck){reset3();return;}
+  if(W3.raf)cancelAnimationFrame(W3.raf);
+  if(reduceMotion){W3.s=r.D;render3();return;}
+  const rate=Math.max(1,r.T/3.5),t0=performance.now();W3.s=0;
+  const f=now=>{const t=Math.min(r.T,(now-t0)/1000*rate);W3.s=Math.min(r.D,W3.vi*t+0.5*r.a*t*t);render3();
+    if(t<r.T)W3.raf=requestAnimationFrame(f);else{W3.s=r.D;render3();W3.raf=null;}};
+  W3.raf=requestAnimationFrame(f);
+});
+
+/* =========================================================
+   4. Paths
+   ========================================================= */
+const PATHS=[
+  {name:"Path 1: straight",pts:[[0.6,0.6],[8.6,3.4]]},
+  {name:"Path 2: long way",pts:[[0.6,0.6],[1.8,4.8],[5.2,5.6],[7.4,4.6],[8.6,3.4]]},
+  {name:"Path 3: loop",pts:[[0.6,0.6],[3,4.6],[6.4,5.0],[8.8,1.2],[0.6,0.6]]}
+];
+PATHS.forEach(p=>{let L=0;for(let i=0;i<p.pts.length-1;i++)L+=Math.hypot(p.pts[i+1][0]-p.pts[i][0],p.pts[i+1][1]-p.pts[i][1]);p.L=L;});
+const P4={sel:0,l:0,raf:null,results:[null,null,null]},M4=2,G4=9.8,FF4=5;
+const WX=x=>50+x*60,WY=y=>340-y*52;
+function pointAt(pts,l){let acc=0;const tr=[pts[0]];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  if(acc+L>=l){const u=(l-acc)/L,p=[a[0]+u*(b[0]-a[0]),a[1]+u*(b[1]-a[1])];tr.push(p);return {p,tr};}acc+=L;tr.push(b);}return {p:pts[pts.length-1],tr};}
+function draw4(){
+  const svg=$("#p-svg");svg.innerHTML="";
+  for(let x=0;x<=9.5;x+=1)el("line",{x1:WX(x),y1:WY(0),x2:WX(x),y2:WY(6),class:"gridline"},svg);
+  for(let y=0;y<=6;y+=1){el("line",{x1:WX(0),y1:WY(y),x2:WX(9.5),y2:WY(y),class:"gridline"},svg);txt(svg,WX(0)-8,WY(y)+5,y+"","c-muted","end","sm");}
+  txt(svg,WX(0)-8,WY(6)-12,"height (m)","c-muted","start","sm");
+  PATHS.forEach((p,i)=>{if(i!==P4.sel)el("polyline",{points:p.pts.map(q=>WX(q[0])+","+WY(q[1])).join(" "),class:"c-muted stroke","stroke-width":1.5,"stroke-dasharray":"5 6",opacity:.6},svg);});
+  const p=PATHS[P4.sel];
+  el("polyline",{points:p.pts.map(q=>WX(q[0])+","+WY(q[1])).join(" "),class:"c-force stroke","stroke-width":2.5,opacity:.45,"stroke-linejoin":"round"},svg);
+  const {p:pt,tr}=pointAt(p.pts,P4.l);
+  if(tr.length>1)el("polyline",{points:tr.map(q=>WX(q[0])+","+WY(q[1])).join(" "),class:"c-thermal stroke","stroke-width":4.5,"stroke-linejoin":"round","stroke-linecap":"round"},svg);
+  const A=PATHS[0].pts[0],B=PATHS[0].pts[1];
+  // displacement arrow
+  if(Math.hypot(pt[0]-A[0],pt[1]-A[1])>0.15)arrow(svg,WX(A[0]),WY(A[1]),WX(pt[0]),WY(pt[1]),"c-disp",2.5,11,"6 4");
+  [[A,"A"],[B,"B"]].forEach(([q,n])=>{el("circle",{cx:WX(q[0]),cy:WY(q[1]),r:6,class:"c-ink fill"},svg);txt(svg,WX(q[0])+(n==="A"?-10:12),WY(q[1])+(n==="A"?-10:5),n,"c-ink",n==="A"?"end":"start","b");});
+  el("rect",{x:WX(pt[0])-11,y:WY(pt[1])-11,width:22,height:22,rx:4,class:"box"},svg);
+  // readouts
+  const disp=Math.hypot(pt[0]-A[0],pt[1]-A[1]);
+  const Wg=-M4*G4*(pt[1]-A[1]),Wf=-FF4*P4.l;
+  $("#p-len").textContent=fmt(P4.l,2)+" m";
+  $("#p-disp").textContent=fmt(disp,2)+" m";
+  $("#p-Wg").textContent=sgn(Wg,1)+" J";
+  $("#p-Wf").textContent=sgn(Wf,1)+" J";
+  $("#p-heat").textContent=fmt(-Wf,1)+" J";
+  $("#p-heatbar").style.width=Math.min(100,-Wf/110*100)+"%";
+  $("#p-wrong").innerHTML=`<b>Right:</b> W<sub>f</sub> = −F<sub>f</sub> × path length = −(5.0 N)(${fmt(P4.l,2)} m) = ${sgn(Wf,1)} J.<br><b>Wrong (uses displacement):</b> −(5.0 N)(${fmt(disp,2)} m) = ${sgn(-FF4*disp,1)} J. ${Math.abs(P4.l-disp)<0.01?"On a straight path these match. Try another path to see them split.":"That would undercount the energy turned into heat."}`;
+  $("#p-table").innerHTML=P4.results.map((r,i)=>r?`<tr${i===P4.sel?' class="on"':""}><td>${PATHS[i].name}</td><td>${fmt(r.L,2)} m</td><td>${fmt(r.disp,2)} m</td><td>${sgn(r.Wg,1)} J</td><td>${sgn(r.Wf,1)} J</td></tr>`:
+    `<tr${i===P4.sel?' class="on"':""}><td>${PATHS[i].name}</td><td colspan="4" style="color:var(--muted)">Run this path to fill in the row</td></tr>`).join("");
+}
+$$("#p-pick [data-p]").forEach(b=>b.addEventListener("click",()=>{if(P4.raf)cancelAnimationFrame(P4.raf);P4.raf=null;$("#p-run").disabled=false;
+  P4.sel=+b.dataset.p;P4.l=0;$$("#p-pick [data-p]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));draw4();}));
+$("#p-run").addEventListener("click",()=>{
+  const p=PATHS[P4.sel];if(P4.raf)cancelAnimationFrame(P4.raf);
+  const finish=()=>{P4.l=p.L;const end=p.pts[p.pts.length-1],A=p.pts[0];
+    P4.results[P4.sel]={L:p.L,disp:Math.hypot(end[0]-A[0],end[1]-A[1]),Wg:-M4*G4*(end[1]-A[1]),Wf:-FF4*p.L};P4.raf=null;$("#p-run").disabled=false;draw4();};
+  if(reduceMotion){finish();return;}
+  $("#p-run").disabled=true;const t0=performance.now(),dur=p.L/5*1000;
+  const f=t=>{const u=Math.min(1,(t-t0)/dur);P4.l=p.L*u;draw4();if(u<1)P4.raf=requestAnimationFrame(f);else finish();};
+  P4.raf=requestAnimationFrame(f);
+});
+
+/* =========================================================
+   5. Graph
+   ========================================================= */
+const G={xs:[0,2,4,6,8,10],Fs:[5,12,14,6,-6,-10],cur:10,drag:-1};
+const GX0=70,GPX=54,GZ=190,GPY=7;
+const gX=x=>GX0+x*GPX,gY=F=>GZ-F*GPY;
+const PRESETS=[[10,10,10,10,10,10],[0,4,8,12,16,20],[-6,-6,-6,-6,-6,-6],[12,12,6,0,-8,-8]];
+function withCrossings(pts){const out=[pts[0]];for(let i=0;i<pts.length-1;i++){const [x1,F1]=pts[i],[x2,F2]=pts[i+1];
+  if((F1>0&&F2<0)||(F1<0&&F2>0)){const xc=x1+F1/(F1-F2)*(x2-x1);out.push([xc,0]);}out.push(pts[i+1]);}return out;}
+function upTo(X){const pts=[];for(let i=0;i<G.xs.length;i++){if(G.xs[i]<=X)pts.push([G.xs[i],G.Fs[i]]);else{const x1=G.xs[i-1],F1=G.Fs[i-1];
+  const u=(X-x1)/(G.xs[i]-x1);if(u>1e-9)pts.push([X,F1+u*(G.Fs[i]-F1)]);break;}}return pts;}
+function areas(pts){let pos=0,neg=0;const q=withCrossings(pts);for(let i=0;i<q.length-1;i++){const a=(q[i][1]+q[i+1][1])/2*(q[i+1][0]-q[i][0]);if(a>=0)pos+=a;else neg+=a;}return {pos,neg};}
+function poly(svg,pts,cls,op){if(pts.length<2)return;const q=withCrossings(pts);
+  const mk=fn=>{let d=`M${gX(q[0][0])} ${gY(0)}`;q.forEach(p=>d+=`L${gX(p[0])} ${gY(fn(p[1]))}`);d+=`L${gX(q[q.length-1][0])} ${gY(0)}Z`;return d;};
+  el("path",{d:mk(F=>Math.max(F,0)),class:"c-pos fill",opacity:op},svg);el("path",{d:mk(F=>Math.min(F,0)),class:"c-neg fill",opacity:op},svg);}
+function drawG(){
+  const svg=$("#g-svg");svg.innerHTML="";
+  for(let F=-20;F<=20;F+=5){el("line",{x1:gX(0),y1:gY(F),x2:gX(10),y2:gY(F),class:"gridline"},svg);txt(svg,gX(0)-8,gY(F)+5,F===0?"0":(F>0?"+":"−")+Math.abs(F),"c-muted","end","sm");}
+  for(let x=0;x<=10;x+=1){el("line",{x1:gX(x),y1:gY(20),x2:gX(x),y2:gY(-20),class:"gridline"},svg);txt(svg,gX(x),gY(-20)+20,x+"","c-muted","middle","sm");}
+  el("line",{x1:gX(0),y1:gZ0(),x2:gX(10),y2:gZ0(),class:"c-ink stroke","stroke-width":1.5},svg);
+  txt(svg,gX(10),gY(-20)+40,"position x (m)","c-muted","end","sm");
+  txtSub(svg,gX(0)-50,gY(20)-14,"F","∥ (N)","c-muted","start","sm");
+  const all=G.xs.map((x,i)=>[x,G.Fs[i]]);
+  poly(svg,all,"",.18);poly(svg,upTo(G.cur),"",.5);
+  el("polyline",{points:all.map(p=>gX(p[0])+","+gY(p[1])).join(" "),class:"c-force stroke","stroke-width":3,"stroke-linejoin":"round"},svg);
+  el("line",{x1:gX(G.cur),y1:gY(20),x2:gX(G.cur),y2:gY(-20),class:"c-disp stroke","stroke-width":2,"stroke-dasharray":"6 4"},svg);
+  G.xs.forEach((x,i)=>{const h=el("circle",{cx:gX(x),cy:gY(G.Fs[i]),r:11,class:"c-force fill",tabindex:0,role:"slider","aria-label":`Force at x = ${x} m`,"aria-valuemin":-20,"aria-valuemax":20,"aria-valuenow":G.Fs[i],style:"cursor:ns-resize;touch-action:none"},svg);
+    el("circle",{cx:gX(x),cy:gY(G.Fs[i]),r:4,class:"fill",style:"fill:var(--surface);pointer-events:none"},svg);
+    h.addEventListener("pointerdown",e=>{G.drag=i;svg.setPointerCapture(e.pointerId);e.preventDefault();});
+    h.addEventListener("keydown",e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();G.Fs[i]=Math.max(-20,Math.min(20,G.Fs[i]+(e.key==="ArrowUp"?1:-1)));updG();const n=$$("#g-svg circle[tabindex]")[i];if(n)n.focus();}});
+    txt(svg,gX(x),gY(G.Fs[i])+(G.Fs[i]>=0?-18:28),(G.Fs[i]>0?"+":"")+String(G.Fs[i]).replace("-","−"),"c-force","middle","sm b");
+  });
+  const A=areas(upTo(G.cur)),All=areas(all);
+  $("#g-pos").textContent=sgn(A.pos,1)+" J";
+  $("#g-neg").textContent=sgn(A.neg,1)+" J";
+  $("#g-net").textContent=sgn(A.pos+A.neg,1)+" J";
+}
+function gZ0(){return gY(0);}
+function updG(){drawG();}
+const gsvg=$("#g-svg");
+gsvg.addEventListener("pointermove",e=>{if(G.drag<0)return;const pt=gsvg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+  const p=pt.matrixTransform(gsvg.getScreenCTM().inverse());const F=Math.round((GZ-p.y)/GPY);G.Fs[G.drag]=Math.max(-20,Math.min(20,F));updG();});
+const endDrag=()=>{G.drag=-1;};gsvg.addEventListener("pointerup",endDrag);gsvg.addEventListener("pointercancel",endDrag);
+bindRange("g-x",v=>{G.cur=v;updG();},v=>fmt(v,1)+" m");
+$$("[data-g]").forEach(b=>b.addEventListener("click",()=>{G.Fs=PRESETS[+b.dataset.g].slice();updG();}));
+
+/* =========================================================
+   6. Quiz
+   ========================================================= */
+const QUIZ=[
+ {q:"A 10 N force pulls a sled 4.0 m along level snow. The force points 60° above the direction of motion. How much work does the force do?",
+  o:["40 J","20 J","34.6 J","0 J"],a:1,e:"W = Fd cos θ = (10 N)(4.0 m)(cos 60°) = 20 J. Only the parallel part, F∥ = 5 N, does work. 34.6 J comes from using sin instead of cos."},
+ {q:"A satellite moves in a circular orbit at constant speed. How much work does gravity do on it during one quarter of an orbit?",
+  o:["Positive work","Negative work","Zero work","It depends on the orbit’s radius"],a:2,e:"Gravity points toward the center, perpendicular to the velocity at every instant, so θ = 90° and W = 0. Gravity changes the satellite’s direction, not its kinetic energy (3.2.A.3.ii)."},
+ {q:"You hold a 15 kg box perfectly still for 2 minutes. How much work do you do on the box?",
+  o:["0 J","147 J","17,640 J","It depends on how tired you get"],a:0,e:"The box has no displacement, so W = Fd cos θ = 0. Your muscles use energy internally, but no energy is transferred to the box."},
+ {q:"A force does −25 J of work on a cart. What does the negative sign tell you?",
+  o:["The force points in the −x direction","The force has a component opposite the cart’s displacement","The cart moves in the −x direction","The force is less than 25 N"],a:1,e:"Negative work means 90° < θ ≤ 180°: part of the force opposes the displacement, so energy is transferred out of the cart. A force in the −x direction does positive work if the cart also moves in −x."},
+ {q:"A 2.0 kg cart starts at 5.0 m/s. The net work done on it is −16 J. What is its final speed?",
+  o:["3.0 m/s","4.6 m/s","1.0 m/s","9.0 m/s"],a:0,e:"Kᵢ = ½(2.0)(5.0)² = 25 J. K_f = 25 J − 16 J = 9 J. Then 9 = ½(2.0)v², so v = 3.0 m/s. Negative net work means it slows down (3.2.A.4)."},
+ {q:"A crate is dragged 6.0 m across a floor and then 6.0 m back to where it started. Kinetic friction is 20 N the whole time. How much mechanical energy does friction dissipate?",
+  o:["0 J","120 J","240 J","480 J"],a:2,e:"Friction acts along the whole path: 12 m total. ΔE_mech = −(20 N)(12 m) = −240 J, so 240 J becomes thermal energy. Using the displacement (0 m) would give 0 J, which is the misconception."},
+ {q:"A ball is thrown straight up and caught at the same height it was released. Ignoring air resistance, what is the total work done by gravity during the flight?",
+  o:["Zero","Negative","Positive","It depends on how high the ball went"],a:0,e:"Gravity is conservative. On the way up it does negative work; on the way down it does an equal amount of positive work. Around a closed path the total is zero."},
+ {q:"A graph of F∥ vs. x shows +10 N from x = 0 to 4 m, then −5 N from 4 m to 8 m. What is the net work from 0 to 8 m?",
+  o:["60 J","40 J","20 J","−20 J"],a:2,e:"Area above the axis: (10 N)(4 m) = +40 J. Area below: (−5 N)(4 m) = −20 J. Net work = 40 J − 20 J = 20 J (3.2.A.5)."}
+];
+const QS={ans:Array(QUIZ.length).fill(null)};
+function buildQuiz(){
+  const box=$("#quiz");box.innerHTML="";
+  QUIZ.forEach((item,qi)=>{
+    const c=document.createElement("div");c.className="card q";
+    c.innerHTML=`<h3>Question ${qi+1}</h3><p>${item.q}</p><div class="opts"></div><div class="fb" aria-live="polite"></div>`;
+    const opts=$(".opts",c),fb=$(".fb",c);
+    item.o.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=String.fromCharCode(65+oi)+".  "+o;
+      b.addEventListener("click",()=>{if(QS.ans[qi]!==null)return;QS.ans[qi]=oi;
+        $$(".opt",c).forEach((x,xi)=>{x.disabled=true;if(xi===item.a)x.classList.add("right");else if(xi===oi)x.classList.add("wrong");});
+        const ok=oi===item.a;fb.innerHTML=`<b style="color:var(${ok?"--pos":"--neg"})">${ok?"Correct.":"Not quite."}</b>${item.e}`;scoreQuiz();});
+      opts.appendChild(b);});
+    box.appendChild(c);
+  });
+  scoreQuiz();
+}
+function scoreQuiz(){const done=QS.ans.filter(a=>a!==null).length,right=QS.ans.filter((a,i)=>a===QUIZ[i].a).length;
+  $("#q-score").textContent=`${right} of ${QUIZ.length}`;
+  $("#q-left").textContent=done===QUIZ.length?(right===QUIZ.length?"All correct. Nice work.":"Done. Reread the explanations for the ones you missed, then start over."):`${QUIZ.length-done} question${QUIZ.length-done===1?"":"s"} left`;}
+$("#q-reset").addEventListener("click",()=>{QS.ans.fill(null);buildQuiz();});
+
+/* ---------- init ---------- */
+upd1();resetC();updCBtn();drawH();reset3();draw4();drawG();buildQuiz();showView();
+</script>
+</body>
+</html>
