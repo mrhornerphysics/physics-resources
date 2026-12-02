@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case 492-AG · Blood Evidence Virtual Lab</title>
+<style>
+:root{
+  --steel-900:#111c26;
+  --steel-800:#18262f;
+  --steel-700:#213240;
+  --steel-600:#2d4153;
+  --line:#3a5266;
+  --paper:#e4edf1;
+  --paper-dim:#9db2c0;
+  --teal:#3fbfa4;
+  --teal-dim:#1f6d5f;
+  --crimson:#c01b31;
+  --km-pink:#f0448c;
+  --amber:#e2a44f;
+  --mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 600px at 50% -10%, #24384a 0%, rgba(36,56,74,0) 65%),
+    var(--steel-900);
+  color:var(--paper);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.55;
+  min-height:100vh;
+}
+h1,h2,h3,.eyebrow,.tag,th,.btn,.wellcap{font-family:var(--mono)}
+a{color:var(--teal)}
+
+/* ---------- shell ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 90px}
+header.top{
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(17,28,38,.9),rgba(17,28,38,.55));
+  position:sticky;top:0;z-index:40;backdrop-filter:blur(6px);
+}
+.top-inner{max-width:1180px;margin:0 auto;padding:12px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.casebadge{
+  font-family:var(--mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--steel-900);background:var(--amber);padding:5px 9px;border-radius:2px;font-weight:700;
+}
+.title{font-size:15px;letter-spacing:.22em;text-transform:uppercase;margin:0;font-weight:600}
+.title span{color:var(--paper-dim);letter-spacing:.1em}
+.who{margin-left:auto;display:flex;gap:8px;align-items:center}
+.who input{
+  background:var(--steel-800);border:1px solid var(--line);color:var(--paper);
+  font-family:var(--mono);font-size:12px;padding:6px 9px;border-radius:3px;width:190px;
+}
+.ghost{
+  background:none;border:1px solid var(--line);color:var(--paper-dim);font-family:var(--mono);
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:7px 10px;border-radius:3px;cursor:pointer;
+}
+.ghost:hover{border-color:var(--teal);color:var(--teal)}
+
+nav.tabs{display:flex;gap:0;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 26px}
+nav.tabs button{
+  background:none;border:none;border-bottom:2px solid transparent;color:var(--paper-dim);
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  padding:16px 16px 13px;cursor:pointer;display:flex;gap:9px;align-items:center;
+}
+nav.tabs button:hover{color:var(--paper)}
+nav.tabs button[aria-selected="true"]{color:var(--paper);border-bottom-color:var(--teal)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--steel-600);display:inline-block}
+.dot.done{background:var(--teal);box-shadow:0 0 8px rgba(63,191,164,.6)}
+
+.panel{display:none}
+.panel.active{display:block;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.eyebrow{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--teal);margin:0 0 6px}
+h2{font-size:22px;letter-spacing:.04em;margin:0 0 8px;font-weight:700}
+.lede{color:var(--paper-dim);max-width:68ch;margin:0 0 22px}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media (max-width:880px){.grid{grid-template-columns:1fr}}
+
+.card{
+  background:linear-gradient(180deg,var(--steel-800),var(--steel-900));
+  border:1px solid var(--line);border-radius:5px;padding:18px;
+}
+.card h3{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--paper-dim);margin:0 0 14px;font-weight:600}
+
+/* ---------- evidence tray ---------- */
+.tray{display:flex;gap:10px;flex-wrap:wrap}
+.evid{
+  flex:1 1 120px;min-width:118px;text-align:left;cursor:pointer;
+  background:var(--steel-700);border:1px solid var(--line);border-left:3px solid var(--amber);
+  border-radius:3px;padding:10px 11px;color:var(--paper);font-family:var(--mono);
+}
+.evid small{display:block;font-size:9px;letter-spacing:.2em;color:var(--paper-dim);text-transform:uppercase}
+.evid b{font-size:14px;letter-spacing:.06em;display:block;margin-top:3px}
+.evid:hover{border-color:var(--teal)}
+.evid[aria-pressed="true"]{background:var(--steel-600);border-color:var(--teal);border-left-color:var(--teal)}
+.evid.tested::after{content:"✓ tested";font-size:9px;letter-spacing:.14em;color:var(--teal);display:block;margin-top:5px}
+
+/* ---------- bench ---------- */
+.bench{
+  background:radial-gradient(420px 240px at 50% 12%, #2b4356 0%, #16232e 72%);
+  border:1px solid var(--line);border-radius:5px;padding:8px;margin-bottom:14px;
+}
+.steps{display:flex;flex-direction:column;gap:7px}
+.btn{
+  display:flex;align-items:center;gap:11px;width:100%;text-align:left;cursor:pointer;
+  background:var(--steel-700);color:var(--paper);border:1px solid var(--line);border-radius:3px;
+  padding:10px 12px;font-size:12px;letter-spacing:.06em;
+}
+.btn .num{
+  font-size:10px;width:20px;height:20px;flex:0 0 20px;border-radius:50%;display:grid;place-items:center;
+  background:var(--steel-600);color:var(--paper-dim);
+}
+.btn:hover:not(:disabled){border-color:var(--teal)}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn.done{border-color:var(--teal-dim)}
+.btn.done .num{background:var(--teal);color:var(--steel-900)}
+.btn .hint{margin-left:auto;color:var(--paper-dim);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+
+.status{
+  font-family:var(--mono);font-size:11.5px;color:var(--paper-dim);border-left:2px solid var(--teal-dim);
+  padding:7px 11px;margin-top:12px;min-height:34px;background:rgba(63,191,164,.05);
+}
+.status.warn{border-left-color:var(--amber);color:var(--amber);background:rgba(226,164,79,.07)}
+
+/* ---------- tables ---------- */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+th{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--paper-dim);font-weight:600;background:var(--steel-700)}
+select,textarea{
+  background:var(--steel-700);color:var(--paper);border:1px solid var(--line);border-radius:3px;
+  font-family:var(--sans);font-size:13px;padding:6px 7px;width:100%;
+}
+select{font-family:var(--mono);font-size:12px}
+textarea{min-height:78px;resize:vertical;line-height:1.5}
+input[type=number]{background:var(--steel-700);color:var(--paper);border:1px solid var(--line);border-radius:3px;font-family:var(--mono);padding:7px 8px;width:110px}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+td.ok{box-shadow:inset 3px 0 0 var(--teal)}
+td.no{box-shadow:inset 3px 0 0 var(--crimson)}
+
+.q{margin-top:20px}
+.q label{display:block;font-size:13px;margin-bottom:7px}
+.q label b{font-family:var(--mono);color:var(--teal);margin-right:8px;font-size:12px}
+
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.chip{
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  border:1px solid var(--line);color:var(--paper-dim);padding:5px 8px;border-radius:2px;
+}
+.chip.good{border-color:var(--teal);color:var(--teal)}
+.chip.bad{border-color:var(--crimson);color:#f07f8f}
+.primary{
+  background:var(--teal);color:#06231d;border:none;border-radius:3px;font-family:var(--mono);
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:9px 15px;cursor:pointer;font-weight:700;
+}
+.primary:hover{filter:brightness(1.1)}
+.primary:disabled{opacity:.4;cursor:not-allowed}
+
+/* ---------- module III ---------- */
+.heights{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.heights button{
+  background:var(--steel-700);border:1px solid var(--line);color:var(--paper);font-family:var(--mono);
+  font-size:11px;padding:7px 10px;border-radius:3px;cursor:pointer;
+}
+.heights button[aria-pressed="true"]{background:var(--teal);color:#06231d;border-color:var(--teal);font-weight:700}
+.heights button.logged{border-color:var(--teal-dim)}
+.dropzone{background:#f2f4f2;border-radius:3px;position:relative;height:210px;overflow:hidden;margin-bottom:12px}
+.dropzone .caption{position:absolute;left:8px;top:6px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:#7b8a86;text-transform:uppercase}
+
+/* ---------- instructor ---------- */
+.drawer{
+  position:fixed;inset:auto 0 0 0;background:var(--steel-800);border-top:1px solid var(--amber);
+  padding:18px;z-index:60;display:none;box-shadow:0 -18px 40px rgba(0,0,0,.45);
+}
+.drawer.open{display:block}
+.drawer-inner{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.drawer h3{color:var(--amber)}
+.key{font-family:var(--mono);font-size:11.5px;color:var(--paper-dim);line-height:1.9}
+
+.report{background:var(--steel-800);border:1px solid var(--line);border-radius:5px;padding:22px}
+.report h4{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);margin:22px 0 8px}
+.report p{margin:0 0 8px;font-size:13.5px;white-space:pre-wrap}
+.report .blank{color:var(--paper-dim);font-style:italic}
+
+@media print{
+  body{background:#fff;color:#000}
+  header.top,nav.tabs,.drawer,.noprint{display:none!important}
+  .panel{display:none!important}
+  .panel#tab-report{display:block!important}
+  .report{border:none;background:#fff;padding:0}
+  .report h4{color:#000}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <span class="casebadge">Case 492-AG</span>
+    <h1 class="title">Blood Evidence <span>/ forensic serology bench</span></h1>
+    <div class="who noprint">
+      <input id="student" placeholder="Analyst name" aria-label="Analyst name">
+      <button class="ghost" id="instrBtn">Instructor</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs noprint" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="m1"><span class="dot" id="d1"></span>Module I · Presumptive</button>
+    <button role="tab" aria-selected="false" data-tab="m2"><span class="dot" id="d2"></span>Module II · Blood typing</button>
+    <button role="tab" aria-selected="false" data-tab="m3"><span class="dot" id="d3"></span>Module III · Spatter</button>
+    <button role="tab" aria-selected="false" data-tab="report"><span class="dot" id="d4"></span>Case report</button>
+  </nav>
+
+  <!-- ============ MODULE I ============ -->
+  <section class="panel active" id="tab-m1">
+    <p class="eyebrow">Kastle-Meyer test</p>
+    <h2>Is the stain blood?</h2>
+    <p class="lede">Four items came back from the scene. Swab each one, then run the Kastle-Meyer sequence: ethanol to lyse the cells, phenolphthalin, then hydrogen peroxide. An immediate pink color means hemoglobin is probably present. Reagent order matters — the test fails if you skip a step.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Evidence tray</h3>
+        <div class="tray" id="tray"></div>
+
+        <div class="bench" style="margin-top:16px">
+          <svg viewBox="0 0 320 150" width="100%" height="132" role="img" aria-labelledby="swabdesc">
+            <title id="swabdesc">Cotton swab</title>
+            <defs>
+              <radialGradient id="pinkBloom" cx="35%" cy="45%">
+                <stop offset="0%" stop-color="#ff5fa2"/><stop offset="100%" stop-color="#e01f74"/>
+              </radialGradient>
+            </defs>
+            <rect x="120" y="70" width="170" height="7" rx="3.5" fill="#d9c9a8"/>
+            <rect x="120" y="70" width="170" height="3" rx="1.5" fill="#efe2c6"/>
+            <ellipse id="swabTip" cx="86" cy="73.5" rx="42" ry="26" fill="#f4f4ef"/>
+            <ellipse id="swabStain" cx="80" cy="73.5" rx="30" ry="19" fill="#8d2f2f" opacity="0"/>
+            <ellipse id="swabPink" cx="84" cy="73.5" rx="40" ry="24" fill="url(#pinkBloom)" opacity="0"/>
+            <text id="dropLabel" x="200" y="40" fill="#9db2c0" font-family="ui-monospace,monospace" font-size="11" text-anchor="middle"></text>
+          </svg>
+        </div>
+
+        <div class="steps" id="steps1"></div>
+        <div class="status" id="status1" aria-live="polite">Select an item from the evidence tray to begin.</div>
+      </div>
+
+      <div class="card">
+        <h3>Analysis · record your results</h3>
+        <table>
+          <thead><tr><th>Sample ID</th><th>Color change</th><th>Blood?</th></tr></thead>
+          <tbody id="tbody1"></tbody>
+        </table>
+        <div class="row noprint">
+          <button class="primary" id="check1">Check my table</button>
+          <span class="chip" id="chip1">Not checked</span>
+        </div>
+
+        <div class="q">
+          <label><b>Q1</b>Would you recommend sending any of these samples to the lab for confirmatory testing? Which ones, and why?</label>
+          <textarea id="q1"></textarea>
+        </div>
+        <div class="q">
+          <label><b>Q2</b>What is the purpose of the positive and negative controls?</label>
+          <textarea id="q2"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODULE II ============ -->
+  <section class="panel" id="tab-m2">
+    <p class="eyebrow">ABO agglutination · confirmatory test</p>
+    <h2>Whose blood is it?</h2>
+    <p class="lede">Charge all twelve columns with 50 µL of sample, flood row 1 with anti-A serum and row 2 with anti-B, then let the plate sit. Wells that turn granular and clumped are positive for that antigen. Smooth and watery is negative.</p>
+
+    <div class="card" style="margin-bottom:20px">
+      <h3>Microtiter strip · 2 rows × 12 wells</h3>
+      <div class="bench">
+        <svg id="plate" viewBox="0 0 760 190" width="100%" role="img" aria-label="Microtiter plate with 12 columns"></svg>
+      </div>
+      <div class="steps" id="steps2"></div>
+      <div class="status" id="status2" aria-live="polite">Step 1: click a column on the plate to add 50 µL of that sample to both wells.</div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Analysis · assign the blood types</h3>
+        <table>
+          <thead><tr><th>Sample</th><th>Anti-A</th><th>Anti-B</th><th>ABO type</th></tr></thead>
+          <tbody id="tbody2"></tbody>
+        </table>
+        <div class="row noprint">
+          <button class="primary" id="check2">Check my types</button>
+          <span class="chip" id="chip2">Not checked</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Case questions</h3>
+        <div class="q">
+          <label><b>Q3</b>Which suspects could have left the blood at the scene? Which are excluded, and how do you know?</label>
+          <textarea id="q3"></textarea>
+        </div>
+        <div class="q">
+          <label><b>Q4</b>Blood typing narrowed the field but cannot name one person. What would you do next to confirm identity?</label>
+          <textarea id="q4"></textarea>
+        </div>
+        <div class="q">
+          <label><b>Q5</b>The victim (AG) and two suspects share a blood type. Explain why that does not make the sample useless as evidence.</label>
+          <textarea id="q5"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODULE III ============ -->
+  <section class="panel" id="tab-m3">
+    <p class="eyebrow">Bloodstain pattern analysis</p>
+    <h2>How far did the blood fall?</h2>
+    <p class="lede">Drop blood from known heights, measure the stains, and build a standard curve. Then use your curve to estimate the fall height of the drops recovered from the scene — that height tells you roughly where the wound was when the blood left the body.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Drop station</h3>
+        <div class="row" style="margin-top:0">
+          <label class="chip" for="surface" style="border:none;padding-left:0">Surface</label>
+          <select id="surface" style="width:auto;min-width:170px">
+            <option value="paper">Copy paper</option>
+            <option value="tile">Tile (non-porous)</option>
+            <option value="card">Cardboard (rough)</option>
+          </select>
+        </div>
+        <p class="chip" style="border:none;padding-left:0;margin:14px 0 6px">Release height</p>
+        <div class="heights" id="heights"></div>
+        <div class="dropzone" id="dropzone"><span class="caption" id="dzcap">no drops yet</span></div>
+        <div class="row noprint" style="margin-top:0">
+          <button class="primary" id="dropBtn" disabled>Release 5 drops</button>
+          <button class="ghost" id="clearDrops">Clear surface</button>
+        </div>
+        <div class="status" id="status3" aria-live="polite">Pick a surface and a height, then release your first set of drops.</div>
+      </div>
+
+      <div class="card">
+        <h3>Standard curve · mean stain diameter vs. height</h3>
+        <svg id="chart" viewBox="0 0 460 300" width="100%" role="img" aria-label="Scatter plot of stain diameter against drop height"></svg>
+        <table style="margin-top:10px">
+          <thead><tr><th>Surface</th><th>Height (cm)</th><th>Diameters (mm)</th><th>Mean</th></tr></thead>
+          <tbody id="tbody3"><tr><td colspan="4" style="color:var(--paper-dim)">No data logged.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h3>Crime scene drops · unknown height</h3>
+      <p style="margin:0 0 12px;color:var(--paper-dim);font-size:13.5px">Three drops were recovered from copy paper beside the victim. Measured diameters: <span class="chip good" id="csDrops"></span></p>
+      <div class="row" style="margin-top:0">
+        <label for="estH" style="font-size:13px">Estimated fall height from your curve:</label>
+        <input type="number" id="estH" min="0" max="250" step="1"> <span class="chip" style="border:none">cm</span>
+        <button class="primary" id="checkH">Submit estimate</button>
+        <span class="chip" id="chip3">Not submitted</span>
+      </div>
+      <div class="q">
+        <label><b>Q6</b>Your curve flattens out at greater heights. What does that mean for the precision of a height estimate from a large stain?</label>
+        <textarea id="q6"></textarea>
+      </div>
+      <div class="q">
+        <label><b>Q7</b>Name two things at a real scene that would make this estimate less reliable than it was on your bench.</label>
+        <textarea id="q7"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ REPORT ============ -->
+  <section class="panel" id="tab-report">
+    <p class="eyebrow">Chain of custody</p>
+    <h2>Case report</h2>
+    <p class="lede noprint">Everything you recorded, in one place. Print it or save it as a file to turn in.</p>
+    <div class="row noprint" style="margin-top:0 0 16px">
+      <button class="primary" onclick="window.print()">Print report</button>
+      <button class="ghost" id="saveBtn">Save as file</button>
+    </div>
+    <div class="report" id="report"></div>
+  </section>
+</div>
+
+<!-- ============ INSTRUCTOR DRAWER ============ -->
+<div class="drawer noprint" id="drawer">
+  <div class="drawer-inner">
+    <div>
+      <h3>Scene setup</h3>
+      <label style="font-size:12.5px;display:block;margin-bottom:8px">Crime scene sample 1
+        <select id="setCS1"><option value="1">Positive for blood</option><option value="0">Negative</option></select>
+      </label>
+      <label style="font-size:12.5px;display:block;margin-bottom:8px">Crime scene sample 2
+        <select id="setCS2"><option value="1">Positive for blood</option><option value="0">Negative</option></select>
+      </label>
+      <label style="font-size:12.5px;display:block">True fall height of scene drops
+        <input type="number" id="setH" value="90" min="10" max="200" step="5"> cm
+      </label>
+    </div>
+    <div>
+      <h3>Answer key · Module I</h3>
+      <p class="key">Positive control → pink, blood<br>Negative control → no change, not blood<br>Crime scene samples → per setup above<br><br>Pink appears only after peroxide; phenolphthalin alone does nothing. A pink result is presumptive: it cannot separate human from animal blood, and other oxidizers can trigger it.</p>
+    </div>
+    <div>
+      <h3>Answer key · Module II</h3>
+      <p class="key" id="key2"></p>
+    </div>
+    <div>
+      <h3>Answer key · Module III</h3>
+      <p class="key">Diameter rises steeply, then plateaus near terminal velocity — so estimates get vaguer as stains get bigger. Scene drops accepted within ±20 cm of the set height. Surface texture shifts the whole curve, which is why the standard curve must be built on a matching surface.</p>
+      <button class="ghost" id="closeDrawer" style="margin-top:10px">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= state ================= */
+const S = {
+  m1:{active:null, step:{}, results:{}, checked:false},
+  m2:{filled:new Array(12).fill(false), antiA:false, antiB:false, incubated:false, checked:false},
+  m3:{data:[], surface:'paper', height:null, estimate:null, estOk:null},
+  setup:{cs1:1, cs2:1, trueH:90}
+};
+
+const SAMPLES1 = [
+  {id:'POS', name:'Positive control', label:'Control +'},
+  {id:'NEG', name:'Negative control', label:'Control −'},
+  {id:'CS1', name:'Crime scene sample #1', label:'CS-1'},
+  {id:'CS2', name:'Crime scene sample #2', label:'CS-2'}
+];
+const isBlood = id => id==='POS' ? true : id==='NEG' ? false : (id==='CS1' ? !!S.setup.cs1 : !!S.setup.cs2);
+
+const COLS = ['A','B','AB','O','CS1','CS2','AG','EP','TD','DH','SG','EO'];
+const COLNAME = {A:'Control A',B:'Control B',AB:'Control AB',O:'Control O',CS1:'Crime scene 1',CS2:'Crime scene 2',
+  AG:'Victim (A. Garcia)',EP:'Suspect EP',TD:'Suspect TD',DH:'Suspect DH',SG:'Suspect SG',EO:'Suspect EO'};
+const AGG_A = [1,0,1,0,1,1,1,1,0,1,1,0];
+const AGG_B = [0,1,1,0,0,0,0,0,1,0,1,0];
+const TYPE   = ['A','B','AB','O','A','A','A','A','B','A','AB','O'];
+
+/* ================= tabs ================= */
+document.querySelectorAll('nav.tabs button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected','false'));
+    b.setAttribute('aria-selected','true');
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('tab-'+b.dataset.tab).classList.add('active');
+    if(b.dataset.tab==='report') buildReport();
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+function progress(){
+  document.getElementById('d1').className='dot'+(S.m1.checked?' done':'');
+  document.getElementById('d2').className='dot'+(S.m2.checked?' done':'');
+  document.getElementById('d3').className='dot'+(S.m3.estOk!==null?' done':'');
+  const all = S.m1.checked && S.m2.checked && S.m3.estOk!==null;
+  document.getElementById('d4').className='dot'+(all?' done':'');
+}
+
+/* ================= MODULE I ================= */
+const STEPS1 = [
+  {k:'water',  t:'Moisten the swab with distilled water', h:'swab'},
+  {k:'rub',    t:'Rub the swab against the evidence',      h:'collect'},
+  {k:'etoh',   t:'Add 2 drops 95% ethanol',                h:'lyse'},
+  {k:'phph',   t:'Add 2 drops phenolphthalin',             h:'reagent'},
+  {k:'h2o2',   t:'Add 2 drops hydrogen peroxide',          h:'read'}
+];
+
+function drawTray(){
+  const tray = document.getElementById('tray'); tray.innerHTML='';
+  SAMPLES1.forEach(s=>{
+    const b=document.createElement('button');
+    b.className='evid'+(S.m1.results[s.id]?' tested':'');
+    b.setAttribute('aria-pressed', S.m1.active===s.id);
+    b.innerHTML=`<small>${s.label}</small><b>${s.id}</b>`;
+    b.onclick=()=>{ S.m1.active=s.id; S.m1.step={}; resetSwab(); drawTray(); drawSteps1();
+      say1(`${s.name} loaded. Start with step 1.`); };
+    tray.appendChild(b);
+  });
+}
+function drawSteps1(){
+  const box=document.getElementById('steps1'); box.innerHTML='';
+  STEPS1.forEach((st,i)=>{
+    const b=document.createElement('button'); b.className='btn'+(S.m1.step[st.k]?' done':'');
+    b.disabled = !S.m1.active || (i>0 && !S.m1.step[STEPS1[i-1].k]) || S.m1.step[st.k];
+    b.innerHTML=`<span class="num">${i+1}</span><span>${st.t}</span><span class="hint">${st.h}</span>`;
+    b.onclick=()=>doStep1(st.k);
+    box.appendChild(b);
+  });
+}
+function resetSwab(){
+  document.getElementById('swabTip').setAttribute('fill','#f4f4ef');
+  document.getElementById('swabStain').setAttribute('opacity','0');
+  document.getElementById('swabPink').setAttribute('opacity','0');
+  document.getElementById('dropLabel').textContent='';
+}
+function say1(msg,warn){ const e=document.getElementById('status1'); e.textContent=msg; e.className='status'+(warn?' warn':''); }
+
+function doStep1(k){
+  const id=S.m1.active; S.m1.step[k]=true;
+  const tip=document.getElementById('swabTip'), stain=document.getElementById('swabStain'), pink=document.getElementById('swabPink');
+  const lab=document.getElementById('dropLabel');
+  if(k==='water'){ tip.setAttribute('fill','#e6e9e4'); lab.textContent='H₂O'; say1('Swab is damp. Now collect from the evidence.'); }
+  if(k==='rub'){ stain.setAttribute('opacity', isBlood(id)?'0.75':'0.28'); lab.textContent='';
+    say1(isBlood(id)?'Faint reddish transfer visible on the cotton.':'Only a trace of color transferred to the cotton.'); }
+  if(k==='etoh'){ lab.textContent='EtOH'; say1('Ethanol added. Cell membranes lysed — no color change expected here.'); }
+  if(k==='phph'){ lab.textContent='phenolphthalin'; say1('Phenolphthalin added. Still colorless. The reagent is reduced, so it has no color until it is oxidized.'); }
+  if(k==='h2o2'){
+    lab.textContent='H₂O₂';
+    if(isBlood(id)){ pink.setAttribute('opacity','1'); say1('Immediate bright pink. Iron in hemoglobin drove the peroxide reaction and oxidized the phenolphthalin. Presumptive positive.'); }
+    else { say1('No color change. No hemoglobin detected — presumptive negative.'); }
+    S.m1.results[id]={pink:isBlood(id)};
+    drawTray(); drawTable1();
+  }
+  drawSteps1();
+}
+function drawTable1(){
+  const tb=document.getElementById('tbody1'); tb.innerHTML='';
+  SAMPLES1.forEach(s=>{
+    const done = !!S.m1.results[s.id];
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${s.name}</td>
+      <td><select data-c="color" data-id="${s.id}" ${done?'':'disabled'}>
+        <option value="">—</option><option value="pink">Turned pink</option><option value="none">No change</option></select></td>
+      <td><select data-c="blood" data-id="${s.id}" ${done?'':'disabled'}>
+        <option value="">—</option><option value="Y">Y</option><option value="N">N</option></select></td>`;
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll('select').forEach(sel=>{
+    const r=S.m1.results[sel.dataset.id];
+    if(r && r[sel.dataset.c]) sel.value=r[sel.dataset.c];
+    sel.onchange=()=>{ S.m1.results[sel.dataset.id][sel.dataset.c]=sel.value; };
+  });
+}
+document.getElementById('check1').onclick=()=>{
+  let right=0, total=0, missing=false;
+  SAMPLES1.forEach(s=>{
+    const r=S.m1.results[s.id];
+    const row=[...document.querySelectorAll('#tbody1 tr')][SAMPLES1.indexOf(s)];
+    row.querySelectorAll('td').forEach(td=>td.className='');
+    if(!r){ missing=true; return; }
+    if(!r.color||!r.blood){ missing=true; return; }
+    const c = r.color===(r.pink?'pink':'none'), b = r.blood===(r.pink?'Y':'N');
+    row.children[1].className = c?'ok':'no'; row.children[2].className = b?'ok':'no';
+    total+=2; right += (c?1:0)+(b?1:0);
+  });
+  const chip=document.getElementById('chip1');
+  if(missing && total===0){ chip.className='chip bad'; chip.textContent='Run all four samples first'; return; }
+  chip.className='chip '+(right===total?'good':'bad');
+  chip.textContent = right===total ? (missing?'Correct so far — finish the rest':'Table matches your results') : `${right}/${total} entries match`;
+  S.m1.checked = (right===total && !missing); progress();
+};
+
+/* ================= MODULE II ================= */
+const STEPS2=[
+  {k:'fill', t:'Charge all 12 columns with 50 µL of sample', h:'click plate'},
+  {k:'antiA',t:'Add 50 µL anti-A serum to row 1',            h:'row 1'},
+  {k:'antiB',t:'Add 50 µL anti-B serum to row 2',            h:'row 2'},
+  {k:'inc',  t:'Incubate undisturbed 5–10 minutes',          h:'wait'},
+  {k:'read', t:'Read the wells for agglutination',           h:'observe'}
+];
+function say2(m,w){ const e=document.getElementById('status2'); e.textContent=m; e.className='status'+(w?' warn':''); }
+
+function drawPlate(){
+  const svg=document.getElementById('plate');
+  let h=`<defs><pattern id="clump" width="7" height="7" patternUnits="userSpaceOnUse">
+      <rect width="7" height="7" fill="#8f0f22"/>
+      <circle cx="2" cy="2" r="1.7" fill="#5c0713"/><circle cx="5.5" cy="5" r="1.4" fill="#4d0510"/>
+    </pattern></defs>`;
+  h+=`<text x="14" y="72" fill="#9db2c0" font-family="ui-monospace,monospace" font-size="11">Anti-A</text>`;
+  h+=`<text x="14" y="140" fill="#9db2c0" font-family="ui-monospace,monospace" font-size="11">Anti-B</text>`;
+  h+=`<rect x="66" y="34" width="678" height="122" rx="4" fill="#1b2b36" stroke="#3a5266"/>`;
+  COLS.forEach((c,i)=>{
+    const x=96+i*55;
+    h+=`<text x="${x}" y="24" fill="#e4edf1" font-family="ui-monospace,monospace" font-size="11" text-anchor="middle">${c}</text>`;
+    [0,1].forEach(r=>{
+      const y=66+r*62;
+      const filled=S.m2.filled[i];
+      const serum = r===0 ? S.m2.antiA : S.m2.antiB;
+      const agg = (r===0?AGG_A[i]:AGG_B[i]) && S.m2.incubated && filled && serum;
+      let fill = '#243544';
+      if(filled) fill = serum ? '#b3182e' : '#c9313f';
+      if(agg) fill='url(#clump)';
+      h+=`<circle class="wellc" data-i="${i}" cx="${x}" cy="${y}" r="21" fill="${fill}" stroke="${filled?'#6b8296':'#3a5266'}" stroke-width="1.5" style="cursor:pointer"/>`;
+      if(filled && serum && !agg && S.m2.incubated) h+=`<ellipse cx="${x-6}" cy="${y-7}" rx="7" ry="4" fill="#ffffff" opacity=".22"/>`;
+    });
+  });
+  svg.innerHTML=h;
+  svg.querySelectorAll('.wellc').forEach(c=>c.addEventListener('click',()=>fillCol(+c.dataset.i)));
+}
+function fillCol(i){
+  if(S.m2.antiA||S.m2.antiB){ say2('Serum is already down. Reset is not possible mid-plate — read the wells you have.',true); return; }
+  if(S.m2.filled[i]){ say2(`Column ${COLS[i]} already holds 50 µL.`,true); return; }
+  S.m2.filled[i]=true; drawPlate();
+  const left=S.m2.filled.filter(x=>!x).length;
+  say2(left ? `${COLS[i]} added to both wells. ${left} column${left>1?'s':''} left.` : 'All 12 columns charged. Move to step 2.');
+  drawSteps2();
+}
+function drawSteps2(){
+  const box=document.getElementById('steps2'); box.innerHTML='';
+  const allFilled=S.m2.filled.every(Boolean);
+  const state={fill:allFilled, antiA:S.m2.antiA, antiB:S.m2.antiB, inc:S.m2.incubated, read:S.m2.incubated};
+  STEPS2.forEach((st,i)=>{
+    const b=document.createElement('button'); b.className='btn'+(state[st.k]?' done':'');
+    let dis=false;
+    if(st.k==='fill') dis=true;
+    if(st.k==='antiA') dis=!allFilled||S.m2.antiA;
+    if(st.k==='antiB') dis=!S.m2.antiA||S.m2.antiB;
+    if(st.k==='inc')   dis=!S.m2.antiB||S.m2.incubated;
+    if(st.k==='read')  dis=!S.m2.incubated;
+    b.disabled=dis;
+    b.innerHTML=`<span class="num">${i+1}</span><span>${st.t}</span><span class="hint">${st.h}</span>`;
+    b.onclick=()=>doStep2(st.k);
+    box.appendChild(b);
+  });
+}
+function doStep2(k){
+  if(k==='antiA'){ S.m2.antiA=true; say2('Anti-A serum in every well of row 1.'); }
+  if(k==='antiB'){ S.m2.antiB=true; say2('Anti-B serum in every well of row 2. Let it sit.'); }
+  if(k==='inc'){
+    let t=8; say2('Incubating… '+t+' min remaining');
+    const iv=setInterval(()=>{ t--; if(t>0){ say2('Incubating… '+t+' min remaining'); }
+      else { clearInterval(iv); S.m2.incubated=true; drawPlate(); drawSteps2();
+        say2('Incubation complete. Granular, clumped wells are positive for that antigen.'); } },420);
+  }
+  if(k==='read'){ say2('Read across each column: clumped under anti-A only is type A, under anti-B only is type B, both is AB, neither is O.'); drawTable2(); }
+  drawPlate(); drawSteps2();
+}
+function drawTable2(){
+  const tb=document.getElementById('tbody2'); tb.innerHTML='';
+  COLS.forEach((c,i)=>{
+    const shown = S.m2.incubated;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><b style="font-family:var(--mono)">${c}</b><br><span style="color:var(--paper-dim);font-size:11px">${COLNAME[c]}</span></td>
+      <td>${shown?(AGG_A[i]?'clumped':'smooth'):'—'}</td>
+      <td>${shown?(AGG_B[i]?'clumped':'smooth'):'—'}</td>
+      <td><select data-i="${i}" ${shown?'':'disabled'}>
+        <option value="">—</option><option>A</option><option>B</option><option>AB</option><option>O</option></select></td>`;
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll('select').forEach(sel=>{
+    if(S.m2['t'+sel.dataset.i]) sel.value=S.m2['t'+sel.dataset.i];
+    sel.onchange=()=>{ S.m2['t'+sel.dataset.i]=sel.value; };
+  });
+}
+document.getElementById('check2').onclick=()=>{
+  if(!S.m2.incubated){ const c=document.getElementById('chip2'); c.className='chip bad'; c.textContent='Run the plate first'; return; }
+  let right=0, blank=0;
+  [...document.querySelectorAll('#tbody2 tr')].forEach((tr,i)=>{
+    const v=S.m2['t'+i];
+    tr.children[3].className = !v ? '' : (v===TYPE[i]?'ok':'no');
+    if(!v) blank++; else if(v===TYPE[i]) right++;
+  });
+  const chip=document.getElementById('chip2');
+  chip.className='chip '+(right===12?'good':'bad');
+  chip.textContent = right===12 ? 'All 12 correct' : `${right}/12 correct${blank?` · ${blank} blank`:''}`;
+  S.m2.checked = right===12; progress();
+};
+
+/* ================= MODULE III ================= */
+const SURF={
+  paper:{d0:11,dmax:21,tau:55,sat:95,name:'Copy paper',color:'#b3182e'},
+  tile: {d0:13,dmax:26,tau:48,sat:60,name:'Tile',color:'#c01b31'},
+  card: {d0:10,dmax:18,tau:62,sat:120,name:'Cardboard',color:'#8f1424'}
+};
+const HEIGHTS=[5,15,30,45,60,90,120,160];
+function modelD(h,s){ const p=SURF[s]; return p.dmax-(p.dmax-p.d0)*Math.exp(-(h-5)/p.tau); }
+function say3(m,w){ const e=document.getElementById('status3'); e.textContent=m; e.className='status'+(w?' warn':''); }
+
+function drawHeights(){
+  const box=document.getElementById('heights'); box.innerHTML='';
+  HEIGHTS.forEach(h=>{
+    const b=document.createElement('button');
+    const logged=S.m3.data.some(d=>d.h===h && d.s===S.m3.surface);
+    b.className=logged?'logged':''; b.textContent=h+' cm';
+    b.setAttribute('aria-pressed', S.m3.height===h);
+    b.onclick=()=>{ S.m3.height=h; document.getElementById('dropBtn').disabled=false; drawHeights();
+      say3(`Pipet held at ${h} cm above the ${SURF[S.m3.surface].name.toLowerCase()}.`); };
+    box.appendChild(b);
+  });
+}
+document.getElementById('surface').onchange=e=>{
+  S.m3.surface=e.target.value; drawHeights(); clearZone();
+  say3(`Surface changed to ${SURF[e.target.value].name.toLowerCase()}. A standard curve is only valid for the surface it was built on.`);
+};
+function clearZone(){
+  const dz=document.getElementById('dropzone');
+  dz.querySelectorAll('.stain').forEach(n=>n.remove());
+  document.getElementById('dzcap').textContent='no drops yet';
+}
+document.getElementById('clearDrops').onclick=clearZone;
+
+document.getElementById('dropBtn').onclick=()=>{
+  const h=S.m3.height, s=S.m3.surface, p=SURF[s];
+  const dz=document.getElementById('dropzone'); clearZone();
+  const dias=[];
+  for(let i=0;i<5;i++){
+    const d=+(modelD(h,s)+(Math.random()-0.5)*0.9).toFixed(1); dias.push(d);
+    const px=d*3.1;
+    const el=document.createElement('div'); el.className='stain';
+    el.style.cssText=`position:absolute;left:${28+i*19}%;top:${34+(i%2)*16}%;width:${px}px;height:${px}px;
+      margin:${-px/2}px 0 0 ${-px/2}px;border-radius:50%;background:${p.color};
+      transform:scale(.1);transition:transform .28s cubic-bezier(.2,1.5,.4,1);opacity:.92`;
+    dz.appendChild(el);
+    setTimeout(()=>el.style.transform='scale(1)', 60+i*90);
+    if(h>p.sat){
+      const n=Math.min(9,Math.round((h-p.sat)/12)+2);
+      for(let k=0;k<n;k++){
+        const sp=document.createElement('div'); sp.className='stain';
+        const ang=Math.random()*6.28, r=px*(0.6+Math.random()*0.7), sz=2+Math.random()*3;
+        sp.style.cssText=`position:absolute;left:calc(${28+i*19}% + ${Math.cos(ang)*r}px);top:calc(${34+(i%2)*16}% + ${Math.sin(ang)*r}px);
+          width:${sz}px;height:${sz}px;border-radius:50%;background:${p.color};opacity:.8`;
+        dz.appendChild(sp);
+      }
+    }
+  }
+  const mean=+(dias.reduce((a,b)=>a+b,0)/5).toFixed(1);
+  S.m3.data = S.m3.data.filter(d=>!(d.h===h&&d.s===s));
+  S.m3.data.push({h,s,dias,mean}); S.m3.data.sort((a,b)=>a.h-b.h);
+  document.getElementById('dzcap').textContent=`${SURF[s].name} · ${h} cm · mean ${mean} mm`;
+  say3(`Five drops logged at ${h} cm. Mean diameter ${mean} mm.` + (h>p.sat?' Note the satellite spatter around the edges.':''));
+  drawHeights(); drawTable3(); drawChart();
+};
+function drawTable3(){
+  const tb=document.getElementById('tbody3');
+  if(!S.m3.data.length){ tb.innerHTML='<tr><td colspan="4" style="color:var(--paper-dim)">No data logged.</td></tr>'; return; }
+  tb.innerHTML=S.m3.data.map(d=>`<tr><td>${SURF[d.s].name}</td><td>${d.h}</td>
+    <td style="font-family:var(--mono);font-size:11.5px">${d.dias.join(', ')}</td><td><b>${d.mean}</b></td></tr>`).join('');
+}
+function drawChart(){
+  const svg=document.getElementById('chart');
+  const L=52,R=440,T=18,B=252, xmax=170, ymin=8, ymax=28;
+  const X=h=>L+(h/xmax)*(R-L), Y=d=>B-((d-ymin)/(ymax-ymin))*(B-T);
+  let h=`<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" fill="#16232e" stroke="#3a5266"/>`;
+  for(let d=10;d<=26;d+=4){ h+=`<line x1="${L}" y1="${Y(d)}" x2="${R}" y2="${Y(d)}" stroke="#243544"/>
+    <text x="${L-8}" y="${Y(d)+4}" fill="#9db2c0" font-size="10" font-family="ui-monospace,monospace" text-anchor="end">${d}</text>`; }
+  for(let x=0;x<=160;x+=40){ h+=`<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${B}" stroke="#243544"/>
+    <text x="${X(x)}" y="${B+16}" fill="#9db2c0" font-size="10" font-family="ui-monospace,monospace" text-anchor="middle">${x}</text>`; }
+  h+=`<text x="${(L+R)/2}" y="${B+36}" fill="#e4edf1" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle">HEIGHT (cm)</text>`;
+  h+=`<text x="16" y="${(T+B)/2}" fill="#e4edf1" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle" transform="rotate(-90 16 ${(T+B)/2})">DIAMETER (mm)</text>`;
+  const bySurf={};
+  S.m3.data.forEach(d=>{ (bySurf[d.s]=bySurf[d.s]||[]).push(d); });
+  Object.keys(bySurf).forEach(s=>{
+    const pts=bySurf[s];
+    if(pts.length>1){
+      let path=''; for(let x=5;x<=xmax;x+=3){ path+=(path?'L':'M')+X(x)+' '+Y(modelD(x,s)); }
+      h+=`<path d="${path}" fill="none" stroke="${SURF[s].color}" stroke-width="1.4" opacity=".55" stroke-dasharray="4 4"/>`;
+    }
+    pts.forEach(d=>{ h+=`<circle cx="${X(d.h)}" cy="${Y(d.mean)}" r="5" fill="${SURF[s].color}" stroke="#e4edf1" stroke-width="1.2"/>`; });
+  });
+  if(S.m3.estimate!=null){
+    const csd=modelD(S.setup.trueH,'paper');
+    h+=`<line x1="${L}" y1="${Y(csd)}" x2="${R}" y2="${Y(csd)}" stroke="#3fbfa4" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <text x="${R-4}" y="${Y(csd)-6}" fill="#3fbfa4" font-size="10" font-family="ui-monospace,monospace" text-anchor="end">scene drops</text>`;
+  }
+  if(!S.m3.data.length) h+=`<text x="${(L+R)/2}" y="${(T+B)/2}" fill="#5f7686" font-size="12" font-family="ui-monospace,monospace" text-anchor="middle">release drops to plot</text>`;
+  svg.innerHTML=h;
+}
+function csDropDisplay(){
+  const base=modelD(S.setup.trueH,'paper');
+  const d=[-0.25,0.3,-0.05].map(o=>(base+o).toFixed(1));
+  document.getElementById('csDrops').textContent=d.join(' / ')+' mm';
+}
+document.getElementById('checkH').onclick=()=>{
+  const v=+document.getElementById('estH').value;
+  const chip=document.getElementById('chip3');
+  if(!v){ chip.className='chip bad'; chip.textContent='Enter a height first'; return; }
+  if(S.m3.data.filter(d=>d.s==='paper').length<3){ chip.className='chip bad'; chip.textContent='Build a curve on copy paper first (3+ heights)'; return; }
+  S.m3.estimate=v;
+  const off=Math.abs(v-S.setup.trueH);
+  S.m3.estOk = off<=20;
+  chip.className='chip '+(S.m3.estOk?'good':'bad');
+  chip.textContent = S.m3.estOk ? 'Within range of the true fall height' : (v<S.setup.trueH?'Too low — check your curve again':'Too high — check your curve again');
+  drawChart(); progress();
+};
+
+/* ================= REPORT ================= */
+function val(id){ return document.getElementById(id).value.trim(); }
+function buildReport(){
+  const r=document.getElementById('report');
+  const name=val('student')||'—';
+  const m1rows=SAMPLES1.map(s=>{
+    const x=S.m1.results[s.id];
+    return `  ${s.name.padEnd(24)} ${x?((x.color==='pink'?'turned pink':x.color==='none'?'no change':'—')+'  ·  blood: '+(x.blood||'—')):'not tested'}`;
+  }).join('\n');
+  const m2rows=COLS.map((c,i)=>`  ${c.padEnd(5)} ${COLNAME[c].padEnd(22)} ${S.m2['t'+i]||'—'}`).join('\n');
+  const m3rows=S.m3.data.length? S.m3.data.map(d=>`  ${SURF[d.s].name.padEnd(12)} ${String(d.h).padStart(3)} cm   mean ${d.mean} mm   (${d.dias.join(', ')})`).join('\n') : '  no data logged';
+  const q=(id,t)=>`<h4>${t}</h4><p class="${val(id)?'':'blank'}">${val(id)||'not answered'}</p>`;
+  r.innerHTML=`
+    <p style="font-family:var(--mono);font-size:12px;color:var(--paper-dim)">CASE 492-AG · BLOOD EVIDENCE · analyst: <b style="color:var(--paper)">${name}</b> · ${new Date().toLocaleDateString()}</p>
+    <h4>Module I — Kastle-Meyer presumptive test</h4><p style="font-family:var(--mono);font-size:12px">${m1rows}</p>
+    ${q('q1','Q1 · Samples for confirmatory testing')}${q('q2','Q2 · Purpose of the controls')}
+    <h4>Module II — ABO typing</h4><p style="font-family:var(--mono);font-size:12px">${m2rows}</p>
+    ${q('q3','Q3 · Suspects included and excluded')}${q('q4','Q4 · Next steps to confirm identity')}${q('q5','Q5 · Value of a shared blood type')}
+    <h4>Module III — Bloodstain pattern analysis</h4><p style="font-family:var(--mono);font-size:12px">${m3rows}</p>
+    <p style="font-family:var(--mono);font-size:12px">  Scene drops estimated fall height: ${S.m3.estimate!=null?S.m3.estimate+' cm ('+(S.m3.estOk?'within range':'outside range')+')':'not submitted'}</p>
+    ${q('q6','Q6 · Precision at greater heights')}${q('q7','Q7 · Real-scene complications')}`;
+}
+document.getElementById('saveBtn').onclick=()=>{
+  buildReport();
+  const html=`<!DOCTYPE html><meta charset="utf-8"><title>Case 492-AG report</title>
+  <body style="font-family:system-ui;max-width:760px;margin:40px auto;line-height:1.6">
+  <h1 style="font-size:18px">Case 492-AG · Blood Evidence — case report</h1>${document.getElementById('report').innerHTML}</body>`;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  a.download=(val('student')||'analyst').replace(/\s+/g,'-').toLowerCase()+'-case-492-report.html';
+  a.click();
+};
+
+/* ================= instructor ================= */
+document.getElementById('instrBtn').onclick=()=>document.getElementById('drawer').classList.toggle('open');
+document.getElementById('closeDrawer').onclick=()=>document.getElementById('drawer').classList.remove('open');
+document.getElementById('setCS1').onchange=e=>{S.setup.cs1=+e.target.value; S.m1.results={}; S.m1.step={}; resetSwab(); drawTray(); drawSteps1(); drawTable1();};
+document.getElementById('setCS2').onchange=e=>{S.setup.cs2=+e.target.value; S.m1.results={}; S.m1.step={}; resetSwab(); drawTray(); drawSteps1(); drawTable1();};
+document.getElementById('setH').onchange=e=>{S.setup.trueH=+e.target.value; csDropDisplay(); drawChart();};
+document.getElementById('key2').innerHTML = COLS.map((c,i)=>`${c} = ${TYPE[i]}`).join(' · ')
+  + '<br><br>Scene blood is type A. EP and DH remain in play; TD, SG and EO are excluded. The victim is also type A, so the stain may be her own.';
+
+/* ================= init ================= */
+drawTray(); drawSteps1(); drawTable1();
+drawPlate(); drawSteps2(); drawTable2();
+drawHeights(); drawChart(); drawTable3(); csDropDisplay();
+progress();
+</script>
+</body>
+</html>
