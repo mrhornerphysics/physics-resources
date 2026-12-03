@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 3.3: Potential Energy — Interactive Study Guide</title>
+<style>
+:root{
+  --ink:#1c2433; --muted:#5a6478; --line:#d9dee8; --bg:#f5f7fb; --card:#ffffff;
+  --accent:#1d4ed8; --accent-soft:#e6edff;
+  --K:#2563eb; --Ug:#15803d; --Us:#7e22ce; --th:#c2410c; --W:#0f766e; --P:#be123c;
+  --ok:#15803d; --ok-soft:#e8f6ec; --bad:#b91c1c; --bad-soft:#fdecec; --warn-soft:#fff6e0;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+i,.m{font-family:"Cambria Math",Cambria,Georgia,"Times New Roman",serif;font-style:italic}
+sub,sup{font-size:.72em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;font-size:.95em;line-height:1.15}
+.fr>span:first-child{border-bottom:1.3px solid currentColor;padding:0 .2em .05em}
+.fr>span:last-child{padding:.05em .2em 0}
+.sq{white-space:nowrap}.sq>span{border-top:1.3px solid currentColor;padding:0 .15em;margin-left:.05em}
+a{color:var(--accent)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+
+/* ---------- header / nav ---------- */
+header.top{background:linear-gradient(120deg,#0f1f47,#1d3a8a 55%,#0f766e);color:#fff;padding:22px 20px 0}
+.top-inner{max-width:1120px;margin:0 auto}
+.kicker{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+h1{margin:.15em 0 .1em;font-size:clamp(1.5rem,3.4vw,2.2rem);line-height:1.2}
+.sub{opacity:.85;margin:0 0 16px;max-width:60ch}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+nav.tabs button{background:transparent;border:0;color:#dfe7ff;padding:10px 14px;border-radius:10px 10px 0 0;white-space:nowrap;font-weight:600;font-size:.95rem;display:flex;align-items:center;gap:8px}
+nav.tabs button:hover{background:rgba(255,255,255,.1)}
+nav.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.pdot{display:inline-block;min-width:34px;font-size:.72rem;font-weight:700;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.18)}
+nav.tabs button[aria-selected=true] .pdot{background:var(--accent-soft);color:var(--accent)}
+
+main{max-width:1120px;margin:0 auto;padding:22px 18px 60px}
+section.view{display:none}
+section.view.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h2{font-size:1.55rem;margin:.2em 0 .2em}
+h3{font-size:1.15rem;margin:1.6em 0 .6em;display:flex;align-items:center;gap:10px}
+h3 .num{background:var(--ink);color:#fff;font-size:.78rem;border-radius:99px;padding:2px 9px;font-weight:700}
+.lead{color:var(--muted);margin:0 0 6px;max-width:75ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.idea{border-left:5px solid var(--accent)}
+.idea h4{margin:0 0 6px;font-size:1rem}
+.idea p{margin:.3em 0}
+.eq{display:inline-block;background:#f1f4fa;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:1.05rem;margin:2px 0}
+.traps{background:var(--warn-soft);border:1px solid #f3d98b;border-radius:var(--radius);padding:12px 18px}
+.traps h4{margin:.3em 0 .4em}
+.traps ul{margin:.2em 0 .4em;padding-left:1.2em}
+.traps li{margin:.35em 0}
+.tagK{color:var(--K);font-weight:700}.tagUg{color:var(--Ug);font-weight:700}.tagUs{color:var(--Us);font-weight:700}.tagTh{color:var(--th);font-weight:700}.tagW{color:var(--W);font-weight:700}.tagP{color:var(--P);font-weight:700}
+
+/* ---------- explorers ---------- */
+.explorer{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+.explorer h4{margin:0 0 4px;font-size:1.05rem}
+.explorer .how{color:var(--muted);font-size:.92rem;margin:0 0 10px}
+.ex-row{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.ex-row>.fig{flex:1 1 380px;min-width:0}
+.ex-row>.ctl{flex:1 1 260px;min-width:240px}
+svg{display:block;width:100%;height:auto;touch-action:none}
+svg text{font-family:system-ui,sans-serif;font-size:13px;fill:var(--ink)}
+svg .mt{font-family:"Cambria Math",Georgia,serif;font-style:italic}
+.slider{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;margin:8px 0}
+.slider label{font-size:.92rem;white-space:nowrap}
+.slider output{font-variant-numeric:tabular-nums;font-weight:700;min-width:70px;text-align:right;font-size:.92rem}
+input[type=range]{width:100%;accent-color:var(--accent);height:26px}
+.readout{background:#f6f8fc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.95rem;font-variant-numeric:tabular-nums;margin-top:8px}
+.readout .big{font-size:1.15rem;font-weight:700}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:.86rem;color:var(--ink)}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:4px 0 10px;flex-wrap:wrap}
+.seg button{border:0;background:#fff;padding:7px 14px;font-size:.9rem;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--accent);color:#fff}
+.callout{border-radius:10px;padding:9px 12px;margin-top:8px;font-size:.93rem}
+.callout.info{background:var(--accent-soft)}
+.callout.good{background:var(--ok-soft)}
+.callout.warn{background:var(--warn-soft)}
+.pane{display:none}.pane.on{display:block}
+.handle{cursor:grab}.handle:active{cursor:grabbing}
+
+/* ---------- quiz ---------- */
+.qnav{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px;align-items:center}
+.qnav button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700;color:var(--muted)}
+.qnav button.cur{border:2px solid var(--accent);color:var(--accent)}
+.qnav button.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.qnav button.wrong{background:#e8a33d;border-color:#e8a33d;color:#fff}
+.qnav .score{margin-left:auto;font-size:.9rem;color:var(--muted)}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.qstem{font-size:1.02rem;margin:0 0 12px}
+.qfig{margin:8px 0 14px;text-align:center}
+.qfig img{height:auto;border-radius:6px}
+table.data{border-collapse:collapse;margin:6px auto 14px;font-size:.95rem}
+table.data caption{font-size:.8rem;color:var(--muted);margin-bottom:4px}
+table.data th,table.data td{border:1px solid #8aa3b8;padding:5px 14px;text-align:left}
+table.data th{background:#eef3f8}
+.choices{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.choices.imgs{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.choice{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--ink);transition:border-color .12s,background .12s}
+.choice:hover:not([disabled]){border-color:var(--accent);background:#fafcff}
+.choice .let{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:.85rem;color:var(--muted)}
+.choice.sel{border-color:var(--accent);background:var(--accent-soft)}
+.choice.sel .let{background:var(--accent);border-color:var(--accent);color:#fff}
+.choice.isright{border-color:var(--ok);background:var(--ok-soft)}
+.choice.isright .let{background:var(--ok);border-color:var(--ok);color:#fff}
+.choice.iswrong{border-color:var(--bad);background:var(--bad-soft);opacity:.85}
+.choice.iswrong .let{background:var(--bad);border-color:var(--bad);color:#fff}
+.choice[disabled]{cursor:default}
+.choice img{height:auto}
+.choice .ctext{padding-top:2px}
+.qactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.btn{border:0;border-radius:10px;padding:9px 18px;font-weight:700;background:var(--accent);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.feedback{margin-top:14px;border-radius:12px;padding:12px 16px;display:none}
+.feedback.show{display:block;animation:fade .2s}
+.feedback.ok{background:var(--ok-soft);border:1px solid #a7dbb6}
+.feedback.hint{background:var(--warn-soft);border:1px solid #f3d98b}
+.feedback.reveal{background:#eef2fa;border:1px solid #c5cfe4}
+.feedback h5{margin:0 0 4px;font-size:1rem}
+.feedback p{margin:.35em 0}
+.feedback .note{border-top:1px dashed #b9c3d6;margin-top:8px;padding-top:6px;font-size:.93rem}
+
+/* ---------- overview ---------- */
+.map{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+.eqcard{display:flex;flex-direction:column;justify-content:flex-start;font:inherit;color:inherit;cursor:pointer;transition:transform .12s, box-shadow .12s}
+.eqcard:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(20,40,90,.08)}
+.eqcard .tn{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.eqcard h4{margin:.2em 0 .4em}
+.prog{height:10px;border-radius:99px;background:#e9edf5;overflow:hidden;margin:6px 0 2px}
+.prog>span{display:block;height:100%;background:var(--ok)}
+.small{font-size:.86rem;color:var(--muted)}
+.result{font-size:1.1rem}
+.hidden{display:none!important}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:20px}
+@media (max-width:560px){.qcard{padding:16px}.choice{padding:9px 10px}main{padding:16px 12px 50px}}
+@media print{nav.tabs,.explorer,.qactions{display:none}section.view{display:block}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="kicker">AP Physics 1 · Unit 3: Work, Energy &amp; Power</div>
+    <h1>Topic 3.3: Potential Energy</h1>
+    <p class="sub">Learn the key ideas, play with the explorer, then test yourself with all 9 AP Topic Questions for Topic 3.3.</p>
+    <nav class="tabs hidden" role="tablist" aria-label="Topics" id="tabs"></nav>
+    <div style="height:18px"></div>
+  </div>
+</header>
+<main>
+<section class="view active" id="v-t3" role="tabpanel">
+  <p class="lead">Potential energy belongs to a <b>system</b> of interacting objects and depends on their <b>arrangement</b> (configuration). You need at least two objects — e.g., the object <em>and Earth</em>, or the block <em>and spring</em>.</p>
+  <h3><span class="num">1</span> Key ideas</h3>
+  <div class="grid g3">
+    <div class="card idea" style="border-color:var(--Ug)"><h4>Gravity near Earth</h4><p><span class="eq">Δ<i>U</i><sub>g</sub> = <i>mg</i>Δ<i>y</i></span></p><p>Δ<i>y</i> is the change in height of the <b>center of mass</b>. Only <em>changes</em> are physical — you choose where <i>U</i> = 0.</p></div>
+    <div class="card idea" style="border-color:var(--Us)"><h4>Springs</h4><p><span class="eq"><i>U</i><sub>s</sub> = ½<i>k</i>(Δ<i>x</i>)<sup>2</sup></span></p><p>Δ<i>x</i> = how far the spring is from its relaxed length — stretched <em>or</em> compressed. Zero only at the relaxed length.</p></div>
+    <div class="card idea" style="border-color:var(--Ug)"><h4>Gravity, any distance</h4><p><span class="eq"><i>U</i><sub>G</sub> = −<span class="fr"><span><i>Gm</i><sub>1</sub><i>m</i><sub>2</sub></span><span><i>r</i></span></span></span></p><p>Zero at infinite separation, negative everywhere else. Farther apart → <i>U</i> <b>increases</b> (toward zero). <i>U</i> ∝ 1/<i>r</i>, not 1/<i>r</i><sup>2</sup>.</p></div>
+  </div>
+  <h3><span class="num">2</span> Explore</h3>
+  <div class="explorer" id="exPE"></div>
+  <div class="traps"><h4>⚠️ Watch out for…</h4><ul>
+    <li>Measuring height to the top or bottom of an object instead of its <b>center of mass</b>.</li>
+    <li>Thinking a spring has no energy when compressed. It has energy whenever it's not at its relaxed length.</li>
+    <li>Thinking equal extra compressions store equal energy. Because <i>U</i><sub>s</sub> ∝ <i>x</i><sup>2</sup>, each extra step stores <b>more</b>.</li>
+    <li>Saying <i>U</i><sub>G</sub> decreases as an orbit gets bigger. It's negative, so getting closer to zero is an <b>increase</b>.</li>
+    <li>Using 1/<i>r</i><sup>2</sup> for energy ratios — that's the force law.</li>
+  </ul></div>
+  <h3><span class="num">3</span> Practice — AP Topic Questions 3.3</h3>
+  <div class="quiz" data-topic="3"></div>
+</section>
+</main>
+<footer>Questions and scoring-guide explanations adapted from the AP Physics 1 Topic Questions 3.3 (College Board AP Classroom). The explorer uses <i>g</i> = 10 m/s².</footer>
+<script>
+const FIG = {"t33_q1_fig": "data:image/png;base64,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", "t33_q2_fig": "data:image/png;base64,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", "t33_q4_fig": "data:image/png;base64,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", "t33_q6_fig": "data:image/png;base64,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", "t33_q8_fig": "data:image/png;base64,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"};
+const FIGW = {"t33_q1_fig": 239, "t33_q2_fig": 332, "t33_q4_fig": 500, "t33_q6_fig": 262, "t33_q8_fig": 240};
+const UNIT = { topics: { 3: '3.3 Potential Energy' }, store: 'unit3-wep-progress-v1', qlabel: (q) => 'AP Topic Q 3.' + q.topic + ' #' + q.n };
+</script>
+<script>
+// ===== Question bank: AP Topic Questions 3.1 – 3.5 (from the scoring guides) =====
+const fr = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const sq = (x) => `<span class="sq">√<span>${x}</span></span>`;
+const t = (s) => `<i>t</i><sub>${s}</sub>`;
+const KE = `<i>K</i> = ½<i>mv</i><sup>2</sup>`;
+
+const QUESTIONS = [
+// ---------------- 3.1 Translational Kinetic Energy ----------------
+{ topic: 1, n: 1,
+  stem: `At time ${t(1)}, a car is traveling to the west with speed <i>v</i>. At time ${t(2)}, the car is traveling to the east with speed <i>v</i>. Which of the following correctly indicates the change in the kinetic energy Δ<i>K</i> of the car between times ${t(1)} and ${t(2)}, and provides a valid justification?`,
+  ch: [`Δ<i>K</i> = 0, because the mass and the speed of the car are the same at ${t(1)} and ${t(2)}.`,
+       `Δ<i>K</i> = 0, because the kinetic energy of the car is constant between ${t(1)} and ${t(2)}.`,
+       `Δ<i>K</i> &gt; 0, because the kinetic energy changes from negative to positive.`,
+       `Δ<i>K</i> &gt; 0, because the velocity of the car changes direction.`],
+  a: 0,
+  hint: `Look at ${KE}. Is there anything about <em>direction</em> in that equation? Kinetic energy depends only on mass and speed.`,
+  ex: `Kinetic energy is a scalar quantity defined as ${KE}. Because the mass and speed of the car are the same at both times, the kinetic energy is the same.`,
+  note: `Why not (B)? To turn around, the car has to slow down (and stop) somewhere between ${t(1)} and ${t(2)}, so <i>K</i> is <em>not</em> constant during the interval — it is only equal at the two instants.` },
+
+{ topic: 1, n: 2,
+  stem: `A car of mass 1300 kg is traveling on a highway at a speed of 25 m/s. The car passes a truck that is moving in the same direction at a speed of 15 m/s. From the perspective of an observer in the truck, what is the kinetic energy of the car?`,
+  ch: [`10 J`, `6.5 × 10<sup>4</sup> J`, `4.1 × 10<sup>5</sup> J`, `1.0 × 10<sup>6</sup> J`],
+  a: 1,
+  hint: `Kinetic energy depends on the reference frame. How fast is the car moving <em>as seen from the truck</em>?`,
+  ex: `The speed of the car relative to the truck is the difference between the car's speed and the truck's speed relative to the road: 25 − 15 = 10 m/s. Therefore <i>K</i> = ½(1300 kg)(10 m/s)<sup>2</sup> = 65,000 J = 6.5 × 10<sup>4</sup> J.` },
+
+{ topic: 1, n: 3, fig: 't31_q3_fig',
+  alt: 'Graph of speed v in meters per second versus time t in seconds from 0 to 6 s. Speed rises from 0 to 4 m/s at 2 s, falls to 1 m/s at 4 s, then rises to 5 m/s at 6 s. The three segments are labeled 1, 2, and 3.',
+  stem: `The graph shows speed <i>v</i> as a function of time <i>t</i> for a 0.20 kg object traveling along a straight, horizontal track. The change in the kinetic energy of the object over the time interval shown in the graph is most nearly`,
+  ch: [`0.83 J`, `2.5 J`, `5.0 J`, `15 J`],
+  a: 1,
+  hint: `Δ<i>K</i> only depends on the <em>initial</em> and <em>final</em> speeds — the wiggles in between don't matter. Read the speed at <i>t</i> = 0 and at <i>t</i> = 6 s.`,
+  ex: `The final kinetic energy is <i>K</i> = ½(0.20 kg)(5 m/s)<sup>2</sup> = 2.5 J. Since the object starts at rest, it has no kinetic energy to start with, so the change in kinetic energy equals the final kinetic energy.` },
+
+{ topic: 1, n: 4,
+  stem: `A projectile is moving vertically in the +<i>y</i>-direction, with acceleration in the −<i>y</i>-direction. Which of the following correctly describes the kinetic energy of the projectile?`,
+  ch: [`The kinetic energy is constant and equal to zero.`, `The kinetic energy is constant and nonzero.`, `The kinetic energy is increasing.`, `The kinetic energy is decreasing.`],
+  a: 3,
+  hint: `When acceleration points <em>opposite</em> the velocity, what happens to the speed? Then remember <i>K</i> ∝ <i>v</i><sup>2</sup>.`,
+  ex: `The speed of the projectile is decreasing because the acceleration is directed opposite the projectile's direction of motion. Kinetic energy is proportional to the square of the speed, so kinetic energy is also decreasing.` },
+
+{ topic: 1, n: 5, fig: 't31_q5_fig',
+  alt: 'Graph of position in meters versus time in seconds. Position rises linearly from 0 to 8 m between 0 and 2 s, stays at 8 m from 2 s to 4 s, then decreases linearly to 0 m at 8 s.',
+  stem: `The graph shows the position as a function of time for an object of mass 5 kg moving in one dimension. The kinetic energy of the object at 5 s is most nearly`,
+  ch: [`−10 J`, `−3.6 J`, `3.6 J`, `10 J`],
+  a: 3,
+  hint: `First get the velocity at 5 s from the <em>slope</em> of the position–time graph. Then square it. Can kinetic energy ever be negative?`,
+  ex: `The velocity is the slope of the position vs. time graph at 5 s: <i>v</i> = Δ<i>x</i>/Δ<i>t</i> = (0 − 8) m / (8 − 4) s = −2 m/s. Therefore <i>K</i> = ½(5 kg)(−2 m/s)<sup>2</sup> = 10 J.`,
+  note: `The negative velocity only tells you direction. Squaring it removes the sign — kinetic energy is never negative, so (A) and (B) are out immediately.` },
+
+{ topic: 1, n: 6,
+  stem: `A puck is sliding with constant speed across a smooth, horizontal surface with negligible friction. The puck then reaches a rough, horizontal section with non-negligible friction. A student claims that the translational kinetic energy of the object will be increasing when it is sliding on the rough section. Which of the following correctly indicates whether the claim is correct and provides a valid justification?`,
+  ch: [`It is correct, because the frictional force accelerates the puck, causing its speed to increase.`,
+       `It is correct, because the kinetic energy is always a positive scalar quantity.`,
+       `It is not correct, because the frictional force accelerates the puck, causing its speed to decrease.`,
+       `It is not correct, because the puck is moving at a constant velocity.`],
+  a: 2,
+  hint: `Which way does kinetic friction point compared with the puck's motion? What does that do to the speed?`,
+  ex: `Kinetic energy is proportional to the square of the speed. The frictional force is opposite the direction of the puck's motion, so the puck's speed decreases on the rough section. Because the speed decreases, the kinetic energy also decreases.` },
+
+{ topic: 1, n: 7, fig: 't31_q7_fig',
+  alt: 'Three carts in a row labeled A, B, and C. Cart A moves to the right with speed v, Cart B is at rest, and Cart C moves to the left with speed v.',
+  stem: `At the instant shown in the figure, Cart A is moving to the right with speed <i>v</i>, Cart B is at rest, and Cart C is moving to the left with speed <i>v</i>. The kinetic energy of Cart A relative to Cart B is <i>K</i><sub>AB</sub> and the kinetic energy of Cart A relative to Cart C is <i>K</i><sub>AC</sub>. All three carts have the same mass. Which of the following correctly compares <i>K</i><sub>AB</sub> and <i>K</i><sub>AC</sub>, and provides a valid justification?`,
+  ch: [`<i>K</i><sub>AB</sub> = <i>K</i><sub>AC</sub>, because kinetic energy is a scalar quantity.`,
+       `<i>K</i><sub>AB</sub> = <i>K</i><sub>AC</sub>, because carts A and C have the same speed.`,
+       `<i>K</i><sub>AB</sub> &lt; <i>K</i><sub>AC</sub>, because Cart B is at rest and has zero kinetic energy.`,
+       `<i>K</i><sub>AB</sub> &lt; <i>K</i><sub>AC</sub>, because the speed of Cart A relative to Cart B is less than the speed of Cart A relative to Cart C.`],
+  a: 3,
+  hint: `Imagine riding on Cart C. A and C are approaching each other — how fast does A seem to be coming at you?`,
+  ex: `Kinetic energy is proportional to the square of the speed. Cart A has speed <i>v</i> relative to Cart B, but speed 2<i>v</i> relative to Cart C. Therefore <i>K</i><sub>AB</sub> &lt; <i>K</i><sub>AC</sub> (in fact, <i>K</i><sub>AC</sub> = 4<i>K</i><sub>AB</sub>).` },
+
+{ topic: 1, n: 8, fig: 't31_q8_fig',
+  alt: 'Person A stands still on the left. A ball moves horizontally to the right, in the +x direction, toward Person B, who is running to the left toward the ball.',
+  stem: `Two people are throwing a ball back and forth. At the instant shown in the figure, Person A is not moving relative to the ground, the ball is moving horizontally to the right, and Person B is running to the left. Which of the following claims about the kinetic energy of the ball is correct?`,
+  ch: [`The kinetic energy of the ball relative to Person A is the same as the kinetic energy of the ball relative to Person B.`,
+       `The kinetic energy of the ball relative to Person A is greater than the kinetic energy of the ball relative to Person B.`,
+       `The kinetic energy of the ball relative to Person A is less than the kinetic energy of the ball relative to Person B.`,
+       `The kinetic energy of the ball relative to Person A is positive and the kinetic energy of the ball relative to Person B is negative.`],
+  a: 2,
+  hint: `Person B is running <em>toward</em> the ball. Does the ball seem faster or slower to B than to A, who is standing still?`,
+  ex: `Because Person B is moving toward the ball, the speed of the ball relative to Person B is greater than its speed relative to the ground. Person A is at rest relative to the ground, so the ball's kinetic energy is greater relative to Person B than relative to Person A.` },
+
+{ topic: 1, n: 9,
+  table: `<table class="data"><caption>Velocity measurements</caption><thead><tr><th>Time</th><th>Velocity</th></tr></thead><tbody>
+    <tr><td>0 s</td><td>+1.0 m/s</td></tr><tr><td>1 s</td><td>+0.5 m/s</td></tr><tr><td>2 s</td><td>0 m/s</td></tr>
+    <tr><td>3 s</td><td>−0.5 m/s</td></tr><tr><td>4 s</td><td>−1.0 m/s</td></tr><tr><td>5 s</td><td>−1.5 m/s</td></tr></tbody></table>`,
+  stem: `At time <i>t</i> = 0, an object moving along the <i>x</i>-axis is initially moving in the +<i>x</i>-direction with a speed of 1.0 m/s. The object's velocity is measured in one-second intervals and recorded in the table. Which of the following claims best describes the kinetic energy of the object?`,
+  ch: [`The object's kinetic energy decreases, then increases.`, `The object's kinetic energy increases, then decreases.`, `The object's kinetic energy increases throughout the entire time interval.`, `The object's kinetic energy decreases throughout the entire time interval.`],
+  a: 0,
+  hint: `Ignore the signs and write down just the <em>speeds</em> (magnitudes): 1.0, 0.5, 0, 0.5, … What pattern do they follow?`,
+  ex: `Kinetic energy is a scalar that depends on the square of the speed, so it has no direction. The speed (magnitude of velocity) decreases to zero, then increases, so the kinetic energy does too.` },
+
+// ---------------- 3.2 Work ----------------
+{ topic: 2, n: 1, fig: 't32_q1_fig',
+  alt: 'A block on the end of a rod of negligible mass attached to a pivot. The rod starts horizontal. A dashed outline shows the block at its lowest point directly below the pivot.',
+  stem: `One end of a rod of negligible mass is attached to a block and the other end is attached to a pivot. Initially, the block is held in place with the rod horizontal. The block is then released and swings down through its lowest point, as shown, before swinging back up again. Frictional forces are negligible. Which of the following statements correctly indicate the work done on the block while it is swinging down?`,
+  ch: [`Work is done only by the tension force from the rod.`, `Work is done only by the gravitational force.`, `Work is done by a combination of the tension force and the gravitational force.`, `No work is done on the block.`],
+  a: 1,
+  hint: `A force only does work if it has a component <em>along the displacement</em>. The rod's force points along the rod — how is that oriented relative to the block's path (a circle)?`,
+  ex: `Work is done by forces that have components parallel to the object's displacement. The gravitational force is downward, and the block's displacement has a downward component, so gravity does work. The tension force is always perpendicular to the block's motion, so it never has a component parallel to the displacement and does no work.` },
+
+{ topic: 2, n: 2, fig: 't32_q2_fig',
+  alt: 'A box with a fan on top at the bottom of a ramp. The ramp is 4 m long and rises 1 m. Note: figure not drawn to scale.',
+  stem: `A box of mass 0.5 kg with a fan attached to its top is moving to the right when it reaches a ramp, as shown. As the box slides up the ramp a distance of 4.0 m, the fan exerts a 0.5 N force opposite the direction of the box's motion. The box momentarily comes to rest at the top of the ramp, at a height of 1.0 m above its starting point. There is negligible friction between the box and the ramp. What is the total work done on the box as it slides up the ramp?`,
+  ch: [`−7.0 J`, `−5.0 J`, `−3.0 J`, `−2.0 J`],
+  a: 0,
+  hint: `Two forces do work here: the fan and gravity. (The normal force is perpendicular to the ramp.) Find each one's work and add them. For gravity, use the <em>vertical</em> displacement.`,
+  ex: `The fan does work <i>W</i><sub>fan</sub> = <i>F</i><sub>∥</sub><i>d</i> = −(0.5 N)(4.0 m) = −2 J (negative because the force is opposite the displacement). Gravity does work <i>W</i><sub>g</sub> = −<i>mgh</i> = −(0.5 kg)(10 m/s<sup>2</sup>)(1.0 m) = −5 J (negative because the box rises). Total work = −2 J + (−5 J) = −7.0 J.` },
+
+{ topic: 2, n: 3, fig: 't32_q3_fig',
+  alt: 'Graph of force in newtons versus displacement in meters. A straight line rises from 5 N at 0 m to 10 N at 1.5 m.',
+  stem: `A force is exerted on a block as the block slides across a horizontal surface. The graph shows the magnitude of the force as a function of the block's position. The total amount of work done on the block by the force during the interval shown in the graph is most nearly`,
+  ch: [`15 J`, `11 J`, `3.7 J`, `3.3 J`],
+  a: 1,
+  hint: `Work = <em>area</em> under a force–position graph. The shape is a trapezoid — or a rectangle plus a triangle.`,
+  ex: `The work equals the area between the line and the horizontal axis: rectangle (5 N)(1.5 m) = 7.5 J plus triangle ½(5 N)(1.5 m) = 3.75 J, for a total of about 11 J.` },
+
+{ topic: 2, n: 4, fig: 't32_q4_fig',
+  alt: 'Two identical blocks on a horizontal surface. The top block is pulled by force F at 30 degrees above horizontal; the bottom block by force F at 60 degrees above horizontal.',
+  stem: `A force of magnitude <i>F</i> is exerted on a block along a horizontal surface over a distance <i>d</i>, doing work <i>W</i><sub>1</sub>. The force is exerted at an angle of 30° above horizontal and there is negligible friction between the block and the surface. Another force of magnitude <i>F</i> pushes an identical block along the same surface over a distance <i>d</i>, but the force is exerted at an angle of 60° above the horizontal. This second force does work <i>W</i><sub>2</sub>. What is the ratio <i>W</i><sub>1</sub> : <i>W</i><sub>2</sub>?`,
+  ch: [`${sq('3')} : 1`, `1 : 1`, `1 : ${sq('3')}`, `1 : 2`],
+  a: 0,
+  hint: `Only the component of <i>F</i> along the displacement does work: <i>W</i> = <i>Fd</i> cos θ. <i>F</i> and <i>d</i> are the same, so compare cos 30° and cos 60°.`,
+  ex: `Work is <i>W</i> = <i>F</i><sub>∥</sub><i>d</i> = <i>Fd</i> cos θ. The force and distance are the same, so the ratio depends only on the angles: <i>W</i><sub>1</sub> : <i>W</i><sub>2</sub> = cos 30° : cos 60° = ${fr(sq('3'),'2')} : ${fr('1','2')} = ${sq('3')} : 1.` },
+
+{ topic: 2, n: 5, imgChoices: ['t32_q5_optA','t32_q5_optB','t32_q5_optC','t32_q5_optD'],
+  altChoices: ['Graph of F versus d: F drops steeply at small d, then levels off — an inverse (curved) relationship.',
+               'Graph of F versus d: F decreases slowly at first, then faster — curving downward.',
+               'Graph of F versus d: F decreases in a straight line.',
+               'Graph of F versus d: F increases in a straight line.'],
+  stem: `In an experiment, a horizontal force is exerted on a cart as it moves along a straight, horizontal track with negligible friction. Several trials are performed, and in each trial the total work done on the cart is the same, but the magnitude <i>F</i> of the applied force and the distance <i>d</i> that the cart is pushed are varied. Which of the following graphs best represents how <i>F</i> depends on <i>d</i>?`,
+  ch: [`Graph (A)`, `Graph (B)`, `Graph (C)`, `Graph (D)`],
+  a: 0,
+  hint: `If <i>W</i> = <i>Fd</i> stays the same, solve for <i>F</i>. Doubling <i>d</i> does what to <i>F</i>? Which graph shows that kind of relationship?`,
+  ex: `Work is <i>W</i> = <i>Fd</i> when the force is parallel to the displacement. Work is constant across trials, so <i>F</i> = <i>W</i>/<i>d</i>. Because <i>W</i> is constant, <i>F</i> is inversely proportional to <i>d</i>. Graph (A) correctly shows an inverse proportionality.`,
+  note: `Graph (C) is a common trap: it decreases, but linearly. An inverse relationship curves — it drops quickly and then flattens out.` },
+
+{ topic: 2, n: 6, fig: 't32_q6_fig',
+  alt: 'Graph of force in newtons versus position in meters from 0 to 1.00 m. Box Y: solid line from 1.0 N to 2.0 N. Box X: dashed line from 0 N to 1.0 N.',
+  stem: `Boxes X and Y are pushed horizontally the same distance by forces with varying magnitudes. The magnitudes of the forces exerted on each box as a function of their positions are shown in the graph. What is the ratio <i>W</i><sub>X</sub> : <i>W</i><sub>Y</sub> of the work done on each box by the forces?`,
+  ch: [`1 : 1`, `1 : 2`, `1 : 3`, `1 : 4`],
+  a: 2,
+  hint: `Find the area under each line. Box X is a triangle. Box Y is a rectangle <em>plus</em> a triangle.`,
+  ex: `Work equals the area under each force–position graph. <i>W</i><sub>X</sub> = ½(1 N)(1 m) = 0.5 J. <i>W</i><sub>Y</sub> = ½(1 N)(1 m) + (1 N)(1 m) = 1.5 J. So <i>W</i><sub>X</sub> : <i>W</i><sub>Y</sub> = 0.5 : 1.5 = 1 : 3.` },
+
+{ topic: 2, n: 7, fig: 't32_q7_fig',
+  alt: 'A person on a skateboard pushes off over a distance delta x on flat ground, then rides up a curved ramp to a flat section at height h.',
+  stem: `A person is standing on a skateboard that is initially at rest, as shown. The person and the skateboard have a combined mass <i>m</i>. The person then exerts an average horizontal force of magnitude <i>F</i> on the skateboard over a distance Δ<i>x</i>. The person and skateboard then travel up a ramp until they reach a flat section at height <i>h</i> with speed <i>v</i>. Frictional forces are negligible. Which of the following comparisons must be true?`,
+  ch: [`<i>F</i>Δ<i>x</i> = <i>mgh</i>`, `<i>F</i>Δ<i>x</i> &gt; <i>mgh</i>`, `½<i>mv</i><sup>2</sup> = <i>mgh</i>`, `½<i>mv</i><sup>2</sup> &gt; <i>mgh</i>`],
+  a: 1,
+  hint: `The push puts energy in (<i>F</i>Δ<i>x</i>). Climbing the ramp takes some out (<i>mgh</i>). But at the top the skater is <em>still moving</em> — so was all the energy used up?`,
+  ex: `The person does work <i>F</i>Δ<i>x</i> on the skateboard. Going up the ramp, gravity does negative work. At the top, the skateboard still has kinetic energy, so the work done by gravity must be smaller in magnitude than the work done by the person: <i>F</i>Δ<i>x</i> = <i>mgh</i> + ½<i>mv</i><sup>2</sup>, so <i>F</i>Δ<i>x</i> &gt; <i>mgh</i>.`,
+  note: `(C) and (D) can't be determined: we aren't told how fast the skater is going at the top compared to how high the ramp is.` },
+
+{ topic: 2, n: 8, fig: 't32_q8_fig',
+  alt: 'Left: a vertical rod with a 7.0 kg sphere on top and a 5.0 kg sphere on the bottom, each 3.0 m from the center. Right: the rod rotated horizontal, with the 7.0 kg sphere 3.0 m left of center and the 5.0 kg sphere 3.0 m right of center.',
+  stem: `Two spheres, with masses indicated in the figure, are connected by a rod with negligible mass. The rod is initially vertical, as shown on the left. The system is then rotated about its center until the rod is horizontal, as shown on the right. What is the total work done by the gravitational force on the system as it rotates from vertical to horizontal?`,
+  ch: [`−360 J`, `−60 J`, `+60 J`, `+360 J`],
+  a: 2,
+  hint: `Do each sphere separately. The 7.0 kg sphere moves <em>down</em> 3.0 m (gravity does + work). The 5.0 kg sphere moves <em>up</em> 3.0 m (gravity does − work). Add them.`,
+  ex: `The 7.0 kg sphere moves down 3.0 m, the same direction as gravity: <i>W</i> = +(7.0 kg)(10 m/s<sup>2</sup>)(3.0 m) = +210 J. The 5.0 kg sphere moves up 3.0 m, opposite gravity: <i>W</i> = −(5.0 kg)(10 m/s<sup>2</sup>)(3.0 m) = −150 J. Total: +210 J + (−150 J) = +60 J.` },
+
+{ topic: 2, n: 9,
+  stem: `A block accelerates from rest until it reaches a maximum speed, and then stops accelerating. Which of the following statements about the net work done on the block are correct? Assume frictional forces are negligible.`,
+  ch: [`The net work on the block is non-zero the entire time.`, `Non-zero net work is being done on the block only when it is accelerating.`, `Non-zero net work is being done on the block only when it is moving with constant speed.`, `Non-zero net work could be done on the block either when it is accelerating or when it is moving with constant speed, depending on the values of the block's mass, acceleration, and maximum speed.`],
+  a: 1,
+  hint: `Work–energy theorem: <i>W</i><sub>net</sub> = Δ<i>K</i>. When is the block's kinetic energy actually changing?`,
+  ex: `When an object's kinetic energy is changing, net work is being done on it (<i>W</i><sub>net</sub> = Δ<i>K</i>). The block's kinetic energy changes only while it is speeding up, so net work is done only while the block is accelerating.` },
+
+// ---------------- 3.3 Potential Energy ----------------
+{ topic: 3, n: 1, fig: 't33_q1_fig',
+  alt: 'Sphere 1, small, and Sphere 2, large, have the same mass. Each is shown touching the ceiling, and then as a dashed outline resting on the floor. The center of each sphere is marked with a dot.',
+  stem: `Sphere 1 and Sphere 2 are both initially touching the ceiling and are then lowered until they are resting on the floor, as shown. Both spheres have mass <i>M</i>, but Sphere 2 has a larger radius than Sphere 1. Which of the following correctly compares the magnitudes of the changes in the gravitational potential energies, |Δ<i>U</i><sub>1</sub>| and |Δ<i>U</i><sub>2</sub>|, of the sphere-Earth systems for each sphere when they are lowered from the ceiling to the floor?`,
+  ch: [`|Δ<i>U</i><sub>1</sub>| &lt; |Δ<i>U</i><sub>2</sub>|`, `|Δ<i>U</i><sub>1</sub>| = |Δ<i>U</i><sub>2</sub>|`, `|Δ<i>U</i><sub>1</sub>| &gt; |Δ<i>U</i><sub>2</sub>|`, `The magnitudes of the changes in the gravitational potential energies cannot be compared without knowing the height of the ceiling.`],
+  a: 2,
+  hint: `Δ<i>U</i><sub>g</sub> uses the change in height of the <em>center of mass</em>. Follow the dot in each sphere — which dot moves farther?`,
+  ex: `|Δ<i>U</i><sub>g</sub>| = <i>mg</i>|Δ<i>y</i>|, where Δ<i>y</i> is the change in height of the sphere's center of mass. Both spheres have the same mass and are in the same gravitational field, but the center of mass of the smaller Sphere 1 drops a greater distance.` },
+
+{ topic: 3, n: 2, fig: 't33_q2_fig',
+  alt: 'A block of mass m is held by a hand against a horizontal spring of constant k that is compressed. Positions x = negative A, x = 0, and x = A are marked below.',
+  stem: `A block is attached to a compressed, horizontal spring. A person is initially holding the block in place at position <i>x</i> = −<i>A</i> as shown in the figure. The person then slowly moves the block at a constant speed through position <i>x</i> = 0, at which point the spring is at its relaxed length, and then to position <i>x</i> = +<i>A</i>. Which of the following correctly describes how the potential energy in the spring-block system changes as the block is moved from <i>x</i> = −<i>A</i> to <i>x</i> = +<i>A</i>?`,
+  ch: [`The potential energy decreases throughout the motion.`, `The potential energy increases throughout the motion.`, `The potential energy decreases and then increases.`, `The potential energy increases and then decreases.`],
+  a: 2,
+  hint: `<i>U</i><sub>s</sub> = ½<i>k</i>(Δ<i>x</i>)<sup>2</sup> depends on how far the spring is from its relaxed length — compressed <em>or</em> stretched. Where is the spring relaxed?`,
+  ex: `<i>U</i><sub>s</sub> = ½<i>k</i>(Δ<i>x</i>)<sup>2</sup>, where Δ<i>x</i> is the spring's change in length from equilibrium. As the block moves from −<i>A</i> toward 0, the spring becomes less compressed and the potential energy decreases to zero at <i>x</i> = 0. From 0 to +<i>A</i>, the spring is stretched and the potential energy increases again.` },
+
+{ topic: 3, n: 3,
+  stem: `A satellite is in a circular orbit around Earth. In Scenario 1, the radius of the satellite's orbit is changed slightly such that the gravitational potential energy of the satellite-Earth system increases. In Scenario 2, the radius of the satellite's orbit is changed slightly such that the gravitational potential energy of the satellite-Earth system decreases. Which of the following correctly indicates how the radius of the satellite's orbit changes in each scenario?`,
+  ch: [`Scenario 1: radius increases. Scenario 2: radius increases.`, `Scenario 1: radius increases. Scenario 2: radius decreases.`, `Scenario 1: radius decreases. Scenario 2: radius increases.`, `Scenario 1: radius decreases. Scenario 2: radius decreases.`],
+  a: 1,
+  hint: `<i>U</i><sub>G</sub> = −<i>Gm</i><sub>1</sub><i>m</i><sub>2</sub>/<i>r</i> is <em>negative</em>. As <i>r</i> gets bigger, does <i>U</i> get closer to zero (increase) or more negative (decrease)?`,
+  ex: `The gravitational potential energy is <i>U</i><sub>G</sub> = −<i>G</i>${fr('<i>m</i><sub>1</sub><i>m</i><sub>2</sub>','<i>r</i>')}. Because it is negative, increasing the radius makes <i>U</i> closer to zero — it increases. Decreasing the radius makes <i>U</i> more negative — it decreases.` },
+
+{ topic: 3, n: 4, fig: 't33_q4_fig',
+  alt: 'Figure 1: a satellite of mass m a distance D from the center of an asteroid of mass M. Figure 2: the satellite, now of mass m over 2, a distance 2D from the asteroid.',
+  stem: `In Figure 1, a satellite of mass <i>m</i> is a distance <i>D</i> from the center of an asteroid of mass <i>M</i>. The satellite then fires its thrusters to move away from the asteroid and when it reaches a distance 2<i>D</i> from the center of the asteroid, its mass is ${fr('<i>m</i>','2')}, as shown in Figure 2. What is the change in the gravitational potential energy of the asteroid-satellite system between Figure 1 and Figure 2?`,
+  ch: [fr('<i>GmM</i>','4<i>D</i>'), fr('<i>GmM</i>','2<i>D</i>'), fr('3<i>GmM</i>','4<i>D</i>'), fr('5<i>GmM</i>','4<i>D</i>')],
+  a: 2,
+  hint: `Halving the mass halves <i>U</i>; doubling <i>r</i> halves it again. So <i>U</i><sub>2</sub> = ¼<i>U</i><sub>1</sub>. Now compute Δ<i>U</i> = <i>U</i><sub>2</sub> − <i>U</i><sub>1</sub> — careful with the negative signs!`,
+  ex: `<i>U</i><sub>G</sub> = −<i>Gm</i><sub>1</sub><i>m</i><sub>2</sub>/<i>r</i>. The distance doubles and the satellite's mass halves, so <i>U</i> changes by a factor of ¼. Δ<i>U</i> = <i>U</i><sub>2</sub> − <i>U</i><sub>1</sub> = −${fr('<i>GmM</i>','4<i>D</i>')} − (−${fr('<i>GmM</i>','<i>D</i>')}) = ${fr('3<i>GmM</i>','4<i>D</i>')}.` },
+
+{ topic: 3, n: 5,
+  stem: `At time ${t(1)}, the center of a moon of mass <i>m</i> is a distance <i>d</i> from the center of a planet of mass <i>M</i>. Later, at time ${t(2)}, the center of the moon is a distance 2<i>d</i> from the center of the planet. The gravitational potential energy of the moon-planet system at time ${t(1)} is <i>U</i><sub><i>t</i>1</sub>, and the gravitational potential energy of the system at time ${t(2)} is <i>U</i><sub><i>t</i>2</sub>. Which of the following indicates the ratio ${fr('<i>U</i><sub><i>t</i>1</sub>','<i>U</i><sub><i>t</i>2</sub>')} of the gravitational potential energy of the moon-planet system?`,
+  ch: [`4`, `2`, fr('1','2'), fr('1','4')],
+  a: 1,
+  hint: `<i>U</i><sub>G</sub> ∝ 1/<i>r</i> (not 1/<i>r</i><sup>2</sup> — that's the force!). If <i>r</i> doubles, what happens to <i>U</i>? Then which one is bigger in magnitude?`,
+  ex: `<i>U</i><sub>G</sub> = −<i>GMm</i>/<i>r</i> is inversely proportional to the distance. <i>U</i><sub><i>t</i>1</sub> = −<i>GMm</i>/<i>d</i> and <i>U</i><sub><i>t</i>2</sub> = −<i>GMm</i>/(2<i>d</i>), so <i>U</i><sub><i>t</i>1</sub>/<i>U</i><sub><i>t</i>2</sub> = 2.`,
+  note: `(A) is the trap: 4 would be the ratio of the <em>forces</em>, which go as 1/<i>r</i><sup>2</sup>.` },
+
+{ topic: 3, n: 6, fig: 't33_q6_fig',
+  alt: 'Figure 1: an egg in a cup rests on top of a vertical spring at its unstretched length L0. Figure 2: the spring is compressed and the egg is at rest at a lower height.',
+  stem: `A vertical spring is at its unstretched length <i>L</i><sub>0</sub> when an egg is gently placed on the spring, as shown in Figure 1. The egg is then slowly lowered until it reaches equilibrium and remains at rest, as shown in Figure 2. Which of the following correctly describes the change in the gravitational potential energy Δ<i>U</i><sub>g</sub> of the Earth-egg system and the change in the potential energy of the spring, Δ<i>U</i><sub>s</sub>?`,
+  ch: [`Δ<i>U</i><sub>g</sub>: positive; Δ<i>U</i><sub>s</sub>: positive`, `Δ<i>U</i><sub>g</sub>: positive; Δ<i>U</i><sub>s</sub>: negative`, `Δ<i>U</i><sub>g</sub>: negative; Δ<i>U</i><sub>s</sub>: positive`, `Δ<i>U</i><sub>g</sub>: negative; Δ<i>U</i><sub>s</sub>: negative`],
+  a: 2,
+  hint: `Two separate questions: (1) Did the egg go up or down? (2) Did the spring get further from its relaxed length, or closer?`,
+  ex: `Δ<i>U</i><sub>g</sub> = <i>mg</i>Δ<i>y</i>, and Δ<i>y</i> is negative because the egg moves closer to Earth, so Δ<i>U</i><sub>g</sub> is negative. <i>U</i><sub>s</sub> = ½<i>k</i>(Δ<i>x</i>)<sup>2</sup>; the spring is compressed further from its unstretched length, so its potential energy increases and Δ<i>U</i><sub>s</sub> is positive.` },
+
+{ topic: 3, n: 7,
+  stem: `An object is released from rest near the surface of Earth. Initially, the object accelerates as it begins to fall towards the Earth's surface. Earth's atmosphere exerts a resistive force on the object, and it reaches a terminal velocity before landing. Which of the following claims about the gravitational potential energy of the object-Earth system is true?`,
+  ch: [`The gravitational potential energy remains constant during the initial acceleration period but then decreases as the object falls at terminal velocity.`, `The gravitational potential energy decreases during the initial acceleration period but then remains constant as the object falls at terminal velocity.`, `The gravitational potential energy remains constant both during the initial acceleration period and as the object falls at terminal velocity.`, `The gravitational potential energy decreases both during the initial acceleration period and as the object falls at terminal velocity.`],
+  a: 3,
+  hint: `<i>U</i><sub>g</sub> depends on <em>height</em>, not speed. Is the object getting lower the whole time?`,
+  ex: `Near Earth's surface, Δ<i>U</i><sub>g</sub> = <i>mg</i>Δ<i>y</i>. During the entire descent <i>y</i> is decreasing, so Δ<i>y</i> is negative and the gravitational potential energy is decreasing — whether or not the object is speeding up.` },
+
+{ topic: 3, n: 8, fig: 't33_q8_fig',
+  alt: 'Three views of a block pressed against a horizontal spring. Top: initial compression. Middle: compressed an additional distance d. Bottom: compressed another additional distance d.',
+  stem: `A block is pressed against a horizontal spring, compressing the spring, as shown at the top of the figure. The block is then moved, compressing the spring a distance <i>d</i>, which changes the potential energy in the spring by an amount Δ<i>U</i><sub>1</sub>. The spring is then compressed an additional distance <i>d</i>, which then changes the potential energy in the spring by an amount Δ<i>U</i><sub>2</sub>. Which of the following, if any, correctly compares Δ<i>U</i><sub>2</sub> to Δ<i>U</i><sub>1</sub>?`,
+  ch: [`Δ<i>U</i><sub>2</sub> &lt; Δ<i>U</i><sub>1</sub>`, `Δ<i>U</i><sub>2</sub> = Δ<i>U</i><sub>1</sub>`, `Δ<i>U</i><sub>2</sub> &gt; Δ<i>U</i><sub>1</sub>`, `The changes in potential energy cannot be determined without knowing the original compression.`],
+  a: 2,
+  hint: `<i>U</i><sub>s</sub> ∝ (Δ<i>x</i>)<sup>2</sup> — a parabola. On a parabola, does an equal step further out produce a bigger or smaller rise? (Try it in the Spring explorer above!)`,
+  ex: `<i>U</i><sub>s</sub> = ½<i>k</i>(Δ<i>x</i>)<sup>2</sup>. Call the initial compression <i>x</i>. After the first step the compression is <i>x</i> + <i>d</i>; after the second, <i>x</i> + 2<i>d</i>. Because <i>U</i><sub>s</sub> grows with the <em>square</em> of the compression, the second step produces the larger change. Mathematically, Δ<i>U</i><sub>2</sub> − Δ<i>U</i><sub>1</sub> = ½<i>k</i>[(2<i>d</i> + <i>x</i>)<sup>2</sup> − 2(<i>d</i> + <i>x</i>)<sup>2</sup> + <i>x</i><sup>2</sup>] = <i>kd</i><sup>2</sup> &gt; 0, so Δ<i>U</i><sub>2</sub> &gt; Δ<i>U</i><sub>1</sub> no matter what <i>x</i> is.` },
+
+{ topic: 3, n: 9,
+  stem: `Planets A and B move in circular orbits at different distances from a star of mass <i>M</i>. Planet A has mass <i>m</i><sub>0</sub> and orbital radius <i>r</i><sub>0</sub>. The gravitational potential energy of the Planet A-star system is <i>U</i><sub>A</sub>. Planet B has mass 4<i>m</i><sub>0</sub> and orbital radius 2<i>r</i><sub>0</sub>. The gravitational potential energy of the Planet B-star system is <i>U</i><sub>B</sub>. What is the ratio <i>U</i><sub>A</sub> : <i>U</i><sub>B</sub>?`,
+  ch: [`1 : 1`, `1 : 2`, `1 : 4`, `1 : 8`],
+  a: 1,
+  hint: `<i>U</i> ∝ <i>m</i>/<i>r</i>. Planet B: mass × 4, distance × 2. What's the net factor?`,
+  ex: `<i>U</i><sub>A</sub> = −<i>GMm</i><sub>0</sub>/<i>r</i><sub>0</sub>. <i>U</i><sub>B</sub> = −<i>GM</i>(4<i>m</i><sub>0</sub>)/(2<i>r</i><sub>0</sub>) = −2<i>GMm</i><sub>0</sub>/<i>r</i><sub>0</sub>. So <i>U</i><sub>A</sub> : <i>U</i><sub>B</sub> = 1 : 2.` },
+
+// ---------------- 3.4 Conservation of Energy ----------------
+{ topic: 4, n: 1, fig: 't34_q1_fig',
+  alt: 'At time t0 a block is held against a compressed spring on a high flat section of track. The track curves down to a lower flat section, where the block is shown at time t1.',
+  stem: `At time ${t(0)}, a block is held at rest against a compressed horizontal spring, as shown. The total mechanical energy of the block-spring-Earth system is <i>E</i><sub>0</sub>. The block is then released, slides down the track, and is traveling on a flat section of the track at time ${t(1)}. The total mechanical energy of the block-spring-Earth system at time ${t(1)} is <i>E</i><sub>1</sub>. Friction between the block and the track is negligible. Which of the following is true of <i>E</i><sub>1</sub> and <i>E</i><sub>0</sub>?`,
+  ch: [`<i>E</i><sub>1</sub> &lt; <i>E</i><sub>0</sub>`, `<i>E</i><sub>1</sub> = <i>E</i><sub>0</sub>`, `<i>E</i><sub>1</sub> &gt; (<i>E</i><sub>0</sub> = 0)`, `<i>E</i><sub>1</sub> &gt; <i>E</i><sub>0</sub> &gt; 0`],
+  a: 1,
+  hint: `The spring and Earth are both <em>inside</em> the system, and friction is negligible. Is anything outside the system doing work on it?`,
+  ex: `No external forces do work on the block-spring-Earth system, so its total mechanical energy does not change. The forms of energy change (spring → kinetic, gravitational → kinetic), but not the total.` },
+
+{ topic: 4, n: 2,
+  stem: `A block is released from rest at the top of a rough ramp. There is significant friction between the block and the ramp, but the block's speed increases as the block slides down the ramp. Which of the following correctly indicates whether the total mechanical energy of the block-Earth system decreases or remains the same, and provides a valid justification?`,
+  ch: [`Decreases, because a force external to the system is dissipating energy`, `Decreases, because the gravitational potential energy of the system decreases`, `Stays the same because energy is always conserved`, `Stays the same because gravitational potential energy is converted into kinetic energy`],
+  a: 0,
+  hint: `"Energy is always conserved" is true for the <em>universe</em> — but is the ramp part of the block-Earth system? What does friction do to <em>mechanical</em> energy?`,
+  ex: `The frictional force (exerted by the ramp, which is outside the block-Earth system) dissipates energy, so the total mechanical energy of the block-Earth system decreases.`,
+  note: `(B) has the right answer but the wrong reason: <i>U</i><sub>g</sub> decreasing alone doesn't mean total mechanical energy decreases — <i>K</i> is increasing at the same time.` },
+
+{ topic: 4, n: 3, fig: 't34_q3_fig',
+  alt: 'A sled moving with speed vi on flat ground approaches a hill. It moves up the hill to a flat section at height h, where its speed is vf.',
+  stem: `A sled is traveling with speed <i>v</i><sub><i>i</i></sub> along flat ground when it reaches a hill. The sled moves up the hill to a flat section of height <i>h</i> where it has speed <i>v</i><sub><i>f</i></sub>, as shown. Friction between the sled and the ground is negligible. What is the sled's final speed <i>v</i><sub><i>f</i></sub>?`,
+  ch: [sq('2<i>gh</i>'), sq('<i>v</i><sub><i>i</i></sub><sup>2</sup> − 2<i>gh</i>'), sq('<i>v</i><sub><i>i</i></sub><sup>2</sup> + 2<i>gh</i>'), sq('2<i>gh</i> − <i>v</i><sub><i>i</i></sub><sup>2</sup>')],
+  a: 1,
+  hint: `Set <i>K</i><sub><i>i</i></sub> + <i>U</i><sub><i>i</i></sub> = <i>K</i><sub><i>f</i></sub> + <i>U</i><sub><i>f</i></sub> with <i>U</i><sub><i>i</i></sub> = 0. Going <em>up</em> should make the sled slower — which answer is smaller than <i>v</i><sub><i>i</i></sub>?`,
+  ex: `For the sled-Earth system with no external work, <i>E</i><sub><i>i</i></sub> = <i>E</i><sub><i>f</i></sub>: ½<i>mv</i><sub><i>i</i></sub><sup>2</sup> + 0 = ½<i>mv</i><sub><i>f</i></sub><sup>2</sup> + <i>mgh</i>. Solving: <i>v</i><sub><i>f</i></sub> = ${sq('<i>v</i><sub><i>i</i></sub><sup>2</sup> − 2<i>gh</i>')}.` },
+
+{ topic: 4, n: 4, fig: 't34_q4_fig',
+  alt: 'Figure 1: an asteroid far from a planet, moving directly toward it. Figure 2: the asteroid closer to the planet, still moving toward it.',
+  stem: `An asteroid is moving directly toward a planet, as shown in Figure 1. At a later time, as shown in Figure 2, the asteroid is closer to the planet and still moving directly toward it. The change to the planet's velocity is negligible. Which of the following correctly describe the change in the total mechanical energy of the asteroid-planet system, Δ<i>E</i><sub>tot</sub>, and the change in the kinetic energy of the asteroid, Δ<i>K</i>, between Figure 1 and Figure 2?`,
+  ch: [`Δ<i>E</i><sub>tot</sub> = 0; Δ<i>K</i> = 0`, `Δ<i>E</i><sub>tot</sub> = 0; Δ<i>K</i> &gt; 0`, `Δ<i>E</i><sub>tot</sub> &lt; 0; Δ<i>K</i> = 0`, `Δ<i>E</i><sub>tot</sub> &lt; 0; Δ<i>K</i> &gt; 0`],
+  a: 1,
+  hint: `Both objects are in the system, so the gravitational force between them is internal. Then: as they get closer, <i>U</i><sub>G</sub> goes down — where does that energy go?`,
+  ex: `The asteroid-planet system has no external forces exerted on it, so its total mechanical energy is constant (Δ<i>E</i><sub>tot</sub> = 0). As the asteroid moves closer, the gravitational potential energy of the system decreases, so the asteroid's kinetic energy increases (Δ<i>K</i> &gt; 0).` },
+
+{ topic: 4, n: 5, fig: 't34_q5_fig',
+  alt: 'A block of mass m attached to a horizontal spring rests on a table at height h above the ground. Positions x = negative A, x = 0, and x = positive A are marked.',
+  stem: `A block of mass <i>m</i> is attached to a horizontal spring, as shown, and is free to move on a horizontal surface at a height <i>h</i> above the ground. Friction between the block and the surface is negligible. The block is initially held at rest at position <i>x</i> = −<i>A</i> with the spring compressed. The block is released, and it moves to the right, passing position <i>x</i> = 0, at which point the spring is at its unstretched length, with speed <i>v</i><sub>0</sub>. The block then momentarily comes to rest at position <i>x</i> = +<i>A</i>. Which of the following is a correct expression for the total mechanical energy of the system consisting of only the spring and the block after the block is released?`,
+  ch: [`½<i>mv</i><sub>0</sub><sup>2</sup> + ½<i>kA</i><sup>2</sup> + <i>mgh</i>`, `½<i>mv</i><sub>0</sub><sup>2</sup> + ½<i>kA</i><sup>2</sup>`, `½<i>mv</i><sub>0</sub><sup>2</sup> + <i>mgh</i>`, `½<i>kA</i><sup>2</sup>`],
+  a: 3,
+  hint: `Two things to check: (1) Earth is <em>not</em> in this system, so no <i>U</i><sub>g</sub>. (2) Total energy is the sum at <em>one</em> instant — don't add <i>K</i> from one moment to <i>U</i> from another. Pick an easy instant, like <i>x</i> = +<i>A</i>.`,
+  ex: `Total mechanical energy is the sum of kinetic and potential energies at any one instant. At <i>x</i> = +<i>A</i>, the block is at rest, so <i>K</i> = 0, and the spring is stretched by <i>A</i>, so <i>U</i><sub>s</sub> = ½<i>kA</i><sup>2</sup>. The total is ½<i>kA</i><sup>2</sup> (which also equals ½<i>mv</i><sub>0</sub><sup>2</sup>). Earth isn't in the system, so there's no <i>mgh</i> term.`,
+  note: `(B) double-counts: ½<i>mv</i><sub>0</sub><sup>2</sup> and ½<i>kA</i><sup>2</sup> are the <em>same</em> energy, measured at two different instants.` },
+
+{ topic: 4, n: 6,
+  stem: `A skydiver with an open parachute falls toward the ground at a constant speed. Is the mechanical energy of the skydiver-Earth system constant as the skydiver descends? Why or why not?`,
+  ch: [`Yes, because the kinetic energy of the skydiver remains constant.`, `Yes, because the net force on the skydiver-Earth system is zero.`, `No, because the potential energy of the system decreases, and the kinetic energy of the skydiver remains constant.`, `No, because the kinetic energy of the skydiver increases, and the potential energy of the system remains constant.`],
+  a: 2,
+  hint: `Mechanical energy = <i>K</i> + <i>U</i>. At constant speed, what is <i>K</i> doing? As the skydiver gets lower, what is <i>U</i><sub>g</sub> doing?`,
+  ex: `Mechanical energy is the sum of potential and kinetic energy. As the skydiver descends, the potential energy decreases while the kinetic energy stays constant, so the total mechanical energy decreases. (Air resistance, an external force, is dissipating the energy.)` },
+
+{ topic: 4, n: 7, fig: 't34_q7_fig',
+  alt: 'A rock with speed v0 at the bottom of a ramp inclined at angle theta. The rock slides a distance d up the ramp and stops at a vertical height h.',
+  stem: `A rock of mass <i>m</i> slides toward a ramp and has speed <i>v</i><sub>0</sub> when it reaches the bottom of the ramp, which is at an angle θ to the horizontal, as shown. The coefficient of kinetic friction between the rock and the ramp is μ<sub><i>k</i></sub>. The rock slides a distance <i>d</i> up the hill before stopping at a vertical distance <i>h</i> above the bottom of the ramp. Which of the following expressions is equal to the force of friction exerted on the rock?`,
+  ch: [`μ<sub><i>k</i></sub><i>mg</i>`, `<i>mg</i> cos θ`, fr('<i>mv</i><sub>0</sub><sup>2</sup>','2<i>d</i>'), fr('<i>m</i>(<i>v</i><sub>0</sub><sup>2</sup> − 2<i>gh</i>)','2<i>d</i>')],
+  a: 3,
+  hint: `Use energy: starting kinetic energy = final gravitational energy + energy dissipated by friction. The dissipated energy is <i>F</i><sub><i>f</i></sub><i>d</i>. Solve for <i>F</i><sub><i>f</i></sub>.`,
+  ex: `For the rock-Earth system, the final mechanical energy equals the initial mechanical energy minus the energy dissipated by friction: <i>mgh</i> = ½<i>mv</i><sub>0</sub><sup>2</sup> − <i>F</i><sub><i>f</i></sub><i>d</i>. Solving: <i>F</i><sub><i>f</i></sub> = ${fr('<i>m</i>(<i>v</i><sub>0</sub><sup>2</sup> − 2<i>gh</i>)','2<i>d</i>')}.`,
+  note: `Why not μ<sub><i>k</i></sub><i>mg</i>? On a ramp the normal force is <i>mg</i> cos θ, not <i>mg</i>, so friction is μ<sub><i>k</i></sub><i>mg</i> cos θ.` },
+
+{ topic: 4, n: 8, fig: 't34_q8_fig',
+  alt: 'A block resting at equilibrium on top of a vertical spring.',
+  stem: `A block is at rest in equilibrium on a vertical spring, as shown. Which of the following could correctly indicate the types of energy present in the block-spring-Earth system and in the block-spring system?`,
+  ch: [`Block-spring-Earth: gravitational PE, spring PE. &nbsp;Block-spring: gravitational PE, spring PE.`,
+       `Block-spring-Earth: gravitational PE, spring PE. &nbsp;Block-spring: spring PE.`,
+       `Block-spring-Earth: gravitational PE, spring PE, kinetic energy. &nbsp;Block-spring: gravitational PE, spring PE.`,
+       `Block-spring-Earth: gravitational PE, spring PE, kinetic energy. &nbsp;Block-spring: spring PE, kinetic energy.`],
+  a: 1,
+  hint: `Two checks: (1) The block is <em>at rest</em> — is there any kinetic energy? (2) Gravitational potential energy needs <em>Earth</em> to be in the system.`,
+  ex: `The block-spring-Earth system has both gravitational potential energy and spring potential energy. The block-spring system has only spring potential energy, because Earth is not part of that system. The block is at rest, so there is no kinetic energy in either.` },
+
+{ topic: 4, n: 9,
+  stem: `A block slides to the right across a rough horizontal surface. Which of the following correctly indicates whether the mechanical energy of the block-Earth system decreases or stays the same as the block slides, and provides a valid justification?`,
+  ch: [`The mechanical energy decreases because energy is dissipated by the external force of friction.`, `The mechanical energy decreases because kinetic energy is converted to gravitational potential energy.`, `The mechanical energy remains constant because the block remains at the same vertical position throughout.`, `The mechanical energy remains constant because energy is always conserved.`],
+  a: 0,
+  hint: `The surface is <em>rough</em>, so friction acts. The surface isn't part of the block-Earth system. What happens to the block's kinetic energy?`,
+  ex: `Mechanical energy stays constant only when no external forces do work on the system and no energy is converted to internal (thermal) energy. Here friction from the surface — external to the block-Earth system — dissipates energy, so the mechanical energy decreases.` },
+
+// ---------------- 3.5 Power ----------------
+{ topic: 5, n: 1,
+  stem: `A block is pushed up a ramp at a constant speed <i>v</i>. A second block of equal mass is pushed up a second, steeper ramp at the same constant speed <i>v</i>. Frictional forces between the blocks and the ramps are negligible. Why is the instantaneous power delivered to the block on the steeper ramp greater than the instantaneous power delivered to the block on the less steep ramp?`,
+  ch: [`Because the component of gravity parallel to the ramp is greater on the steeper ramp`, `Because the block travels a greater distance on the steeper ramp`, `Because the magnitude of the normal force is less on the steeper ramp`, `Because the component of the gravitational force perpendicular to the ramp is greater on the steeper ramp`],
+  a: 0,
+  hint: `<i>P</i> = <i>F</i><sub>∥</sub><i>v</i>. Speeds are equal, so compare the push force. At constant speed, the push must balance which force component?`,
+  ex: `At constant speed, the net force is zero, so the push up the ramp equals the component of gravity down the ramp: <i>F</i><sub>push</sub> = <i>mg</i> sin θ. Instantaneous power is <i>P</i> = <i>F</i><sub>∥</sub><i>v</i>. With equal speeds, the steeper ramp (larger sin θ) needs a larger push, so more power is delivered.` },
+
+{ topic: 5, n: 2,
+  stem: `A box of mass <i>m</i> is initially at rest on a horizontal surface. The box is then pulled to the right and travels a distance <i>d</i> in time <i>t</i> with a constant acceleration. Which of the following is a correct expression for the average power delivered to the box during time <i>t</i>?`,
+  ch: [fr('2<i>md</i><sup>2</sup>','<i>t</i><sup>2</sup>'), fr('2<i>md</i><sup>2</sup>','<i>t</i><sup>3</sup>'), fr('<i>md</i><sup>2</sup>','2<i>t</i><sup>2</sup>'), fr('<i>md</i><sup>2</sup>','2<i>t</i><sup>3</sup>')],
+  a: 1,
+  hint: `<i>P</i><sub>avg</sub> = <i>W</i>/Δ<i>t</i> with <i>W</i> = (<i>ma</i>)<i>d</i>. Get <i>a</i> from kinematics: starting from rest, <i>d</i> = ½<i>at</i><sup>2</sup>. Quick unit check: power is J/s = kg·m<sup>2</sup>/s<sup>3</sup>.`,
+  ex: `Average power is energy transferred per time. The work done is <i>W</i> = <i>Fd</i> = (<i>ma</i>)<i>d</i>. From kinematics starting at rest, <i>d</i> = ½<i>at</i><sup>2</sup>, so <i>a</i> = 2<i>d</i>/<i>t</i><sup>2</sup>. Then <i>P</i><sub>avg</sub> = <i>mad</i>/<i>t</i> = <i>m</i>(2<i>d</i>/<i>t</i><sup>2</sup>)<i>d</i>/<i>t</i> = ${fr('2<i>md</i><sup>2</sup>','<i>t</i><sup>3</sup>')}.` },
+
+{ topic: 5, n: 3, fig: 't35_q3_fig',
+  alt: 'A box of mass m on a conveyor belt. A force F points to the right. The belt moves the box a distance d.',
+  stem: `A motor-powered conveyor belt exerts a horizontal force <i>F</i> on a box of mass <i>m</i>, as shown. The conveyor belt moves the box a distance <i>d</i> in a time <i>t</i>. Which expression is equal to the power delivered to the box?`,
+  ch: [fr('<i>mgd</i>','<i>t</i>'), fr('<i>Fd</i>','<i>t</i>'), fr('(<i>F</i> − <i>mg</i>)<i>d</i>','<i>t</i>'), fr('(<i>F</i> + <i>mg</i>)<i>d</i>','<i>t</i>')],
+  a: 1,
+  hint: `Which force does the work here? Gravity is vertical and the motion is horizontal — does gravity do any work?`,
+  ex: `Power is <i>P</i> = Δ<i>E</i>/Δ<i>t</i>. The energy delivered to the box is the work done by the belt's force: <i>W</i> = <i>Fd</i>. Therefore <i>P</i> = <i>W</i>/<i>t</i> = <i>Fd</i>/<i>t</i>. Gravity is perpendicular to the horizontal motion, so it does no work.` },
+
+{ topic: 5, n: 4,
+  stem: `A horizontal force is exerted on a block of mass <i>m</i>, initially at rest, causing the block to accelerate at a constant rate across a horizontal surface. Friction forces are negligible. After time <i>t</i>, the block has speed <i>v</i> and has traveled a distance <i>x</i>. Which of the following is a correct expression for the average power delivered to the block during the time <i>t</i>?`,
+  ch: [fr('<i>mv</i>','<i>t</i>'), fr('<i>mvx</i>','<i>t</i>'), fr('<i>mv</i><sup>2</sup>','<i>t</i>'), fr('<i>mv</i><sup>2</sup>','2<i>t</i>')],
+  a: 3,
+  hint: `<i>P</i><sub>avg</sub> = Δ<i>E</i>/Δ<i>t</i>. All the energy delivered goes into kinetic energy. What's Δ<i>K</i> if it starts from rest?`,
+  ex: `Average power is <i>P</i><sub>avg</sub> = Δ<i>E</i>/Δ<i>t</i>. The block's change in energy is its change in kinetic energy, which equals its final kinetic energy since it started at rest: <i>P</i><sub>avg</sub> = (½<i>mv</i><sup>2</sup>)/<i>t</i> = ${fr('<i>mv</i><sup>2</sup>','2<i>t</i>')}.`,
+  note: `(A) is a unit trap: <i>mv</i>/<i>t</i> has units of force (N), not power (W).` },
+
+{ topic: 5, n: 5, fig: 't35_q5_fig',
+  alt: 'Three figures, each with a motor pulling a block up a ramp by a string over a pulley. Figures 1 and 2 have the same steep angle, with Figure 2 a shorter ramp. Figure 3 has a shallower angle.',
+  stem: `In each of the figures shown, a motor pulls identical blocks up a ramp at the same constant speed. Friction between the blocks and the ramp is negligible. Which of the following correctly compares the instantaneous power <i>P</i> delivered by the motor at the instants shown in the figures?`,
+  ch: [`<i>P</i><sub>1</sub> = <i>P</i><sub>2</sub> = <i>P</i><sub>3</sub>`, `(<i>P</i><sub>1</sub> = <i>P</i><sub>2</sub>) &gt; <i>P</i><sub>3</sub>`, `(<i>P</i><sub>1</sub> = <i>P</i><sub>3</sub>) &gt; <i>P</i><sub>2</sub>`, `<i>P</i><sub>3</sub> &gt; <i>P</i><sub>1</sub> &gt; <i>P</i><sub>2</sub>`],
+  a: 1,
+  hint: `Instantaneous power is <i>F</i><sub>∥</sub><i>v</i>. The ramp's <em>length</em> doesn't matter — only its <em>angle</em> sets the string force at constant speed.`,
+  ex: `<i>P</i><sub>inst</sub> = <i>F</i><sub>∥</sub><i>v</i>, where <i>F</i><sub>∥</sub> is the string force. At constant speed the net force is zero, so the string force equals <i>mg</i> sin θ, and <i>P</i> = (<i>mg</i> sin θ)<i>v</i>. Masses and speeds are equal, so power depends only on the ramp angle. Figures 1 and 2 have the same angle, which is larger than in Figure 3.` },
+
+{ topic: 5, n: 6, fig: 't35_q6_fig',
+  alt: 'Figure 1: power P1 versus time t, decreasing linearly. Figure 2: power P2 versus time t, increasing linearly over the same interval. Both lines span the same grid region.',
+  stem: `Figure 1 shows the power <i>P</i><sub>1</sub> delivered to an object over the time interval indicated which results in change in energy Δ<i>E</i><sub>1</sub>. Figure 2 shows the power <i>P</i><sub>2</sub> delivered to an identical object over the same time interval which results in change in energy Δ<i>E</i><sub>2</sub>. Which of the following correctly compares Δ<i>E</i><sub>1</sub> to Δ<i>E</i><sub>2</sub>, and provides a valid justification?`,
+  ch: [`Δ<i>E</i><sub>1</sub> &lt; Δ<i>E</i><sub>2</sub>, because the final power <i>P</i><sub>1</sub> is less than the final power <i>P</i><sub>2</sub>`, `Δ<i>E</i><sub>1</sub> &lt; Δ<i>E</i><sub>2</sub>, because the slope is negative in Figure 1 and positive in Figure 2`, `Δ<i>E</i><sub>1</sub> = Δ<i>E</i><sub>2</sub>, because the area bounded by the function and the horizontal axis is the same in both graphs`, `Δ<i>E</i><sub>1</sub> = Δ<i>E</i><sub>2</sub>, because the magnitude of the slope is the same in both graphs`],
+  a: 2,
+  hint: `Since <i>P</i> = Δ<i>E</i>/Δ<i>t</i>, Δ<i>E</i> = <i>P</i>Δ<i>t</i> — that's the <em>area</em> under a <i>P</i>–<i>t</i> graph, not the slope.`,
+  ex: `The area between a power–time graph and the horizontal axis equals the total energy transferred. Both graphs enclose the same area, so equal amounts of energy are transferred.`,
+  note: `(D) reaches the right comparison for the wrong reason — slope isn't what determines energy.` },
+
+{ topic: 5, n: 7,
+  table: `<table class="data"><caption>Rowing trials</caption><thead><tr><th>Rower</th><th><i>F</i><sub>avg</sub></th><th><i>d</i></th><th>Δ<i>t</i></th></tr></thead><tbody>
+    <tr><td>A</td><td>200 N</td><td>40 m</td><td>40 s</td></tr><tr><td>B</td><td>225 N</td><td>30 m</td><td>25 s</td></tr>
+    <tr><td>C</td><td>250 N</td><td>35 m</td><td>30 s</td></tr><tr><td>D</td><td>275 N</td><td>25 m</td><td>35 s</td></tr></tbody></table>`,
+  stem: `A rower performs four rowing trials on a lake. In each trial, the average force <i>F</i><sub>avg</sub> that the rower exerts on the boat, the distance <i>d</i> the boat travels, and the elapsed time Δ<i>t</i> are recorded. The data for each trial are in the table. During which trial is the greatest average power delivered to the boat?`,
+  ch: [`A`, `B`, `C`, `D`],
+  a: 2,
+  hint: `Compute <i>P</i> = <i>F</i><sub>avg</sub><i>d</i>/Δ<i>t</i> for each row. (Biggest force or shortest time alone doesn't decide it!)`,
+  ex: `Power is <i>P</i> = <i>F</i><sub>avg</sub><i>d</i>/Δ<i>t</i>. A: (200)(40)/40 = 200 W. B: (225)(30)/25 = 270 W. C: (250)(35)/30 ≈ 292 W. D: (275)(25)/35 ≈ 196 W. Trial C delivers the greatest average power, about 292 W.` },
+
+{ topic: 5, n: 8,
+  stem: `At time ${t(1)}, a train on a horizontal track has speed <i>v</i> and acceleration <i>a</i>. A short time later, at time ${t(2)}, the train has speed 2<i>v</i> and acceleration <i>a</i>. How does the instantaneous power <i>P</i><sub>1</sub> delivered to the train at time ${t(1)} compare to the instantaneous power <i>P</i><sub>2</sub> delivered to the train at time ${t(2)}?`,
+  ch: [`<i>P</i><sub>1</sub> &lt; <i>P</i><sub>2</sub>`, `<i>P</i><sub>1</sub> = <i>P</i><sub>2</sub> = 0`, `(<i>P</i><sub>1</sub> = <i>P</i><sub>2</sub>) &gt; 0`, `<i>P</i><sub>1</sub> &gt; <i>P</i><sub>2</sub>`],
+  a: 0,
+  hint: `Same acceleration → same net force. <i>P</i> = <i>F</i><sub>∥</sub><i>v</i>. What changed between the two times?`,
+  ex: `Instantaneous power is <i>P</i> = <i>F</i><sub>∥</sub><i>v</i>. The force on the train is the same at both times because the acceleration is the same, but the speed is greater at ${t(2)}, so the power is greater at ${t(2)} (twice as much).` },
+
+{ topic: 5, n: 9,
+  stem: `Two crates are at rest on a flat surface. A student exerts a continuous force of magnitude <i>F</i> on the first crate that causes the crate to accelerate over a distance <i>d</i> in time <i>t</i>. The second crate is accelerated by the same continuous force of magnitude <i>F</i> over the same distance <i>d</i>, but in half the time. The student claims that the same average power is delivered to both crates by the force. Is the claim correct? Why or why not?`,
+  ch: [`Yes, because the force exerted on each crate is the same.`, `Yes, because the work done on each crate is the same.`, `No, because the time the force was applied to each crate is different.`, `No, because the mass of each crate is different.`],
+  a: 2,
+  hint: `Same <i>F</i>, same <i>d</i> → same work. But power is work <em>per time</em>.`,
+  ex: `Average power is work divided by time — the rate at which work is done. The work done on each crate is the same (<i>Fd</i>), but the second crate receives it in half the time, so it has twice the average power delivered to it.`,
+  note: `(D) may be true (the second crate must be less massive to cover <i>d</i> in less time), but it's not the reason the powers differ.` },
+];
+
+QUESTIONS.splice(0, QUESTIONS.length, ...QUESTIONS.filter(q => q.topic === 3));
+</script>
+<script>
+// ================= helpers =================
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const NS = 'http://www.w3.org/2000/svg';
+const g = 10; // m/s^2, as in the scoring guides
+const C = { K: '#2563eb', Ug: '#15803d', Us: '#7e22ce', th: '#c2410c', W: '#0f766e', P: '#be123c' };
+function H(tag, attrs = {}, html) {
+  const e = document.createElement(tag);
+  for (const k in attrs) {
+    if (k === 'class') e.className = attrs[k];
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+function S(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function T(parent, x, y, str, attrs = {}) {
+  const e = S('text', Object.assign({ x, y }, attrs), parent);
+  e.innerHTML = str; return e;
+}
+function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+function fmt(x, d = 1) {
+  if (!isFinite(x)) return '—';
+  const r = Number(x.toFixed(d));
+  if (Object.is(r, -0) || r === 0) return (0).toFixed(d);
+  return (r < 0 ? '−' : '') + Math.abs(r).toFixed(d);
+}
+function fmtS(x, d = 1) { const r = Number(x.toFixed(d)); return (r > 0 ? '+' : '') + fmt(x, d); }
+function arrow(parent, x1, y1, x2, y2, color, w = 3, dash) {
+  const gg = S('g', {}, parent);
+  const L = Math.hypot(x2 - x1, y2 - y1);
+  if (L < 1) return gg;
+  const ux = (x2 - x1) / L, uy = (y2 - y1) / L, hl = Math.min(12 + w, L * 0.6), hw = 5 + w;
+  const bx = x2 - ux * hl, by = y2 - uy * hl;
+  S('line', { x1, y1, x2: bx, y2: by, stroke: color, 'stroke-width': w, 'stroke-dasharray': dash || '', 'stroke-linecap': 'round' }, gg);
+  S('polygon', { points: `${x2},${y2} ${bx - uy * hw},${by + ux * hw} ${bx + uy * hw},${by - ux * hw}`, fill: color }, gg);
+  return gg;
+}
+function svgPt(svg, evt) {
+  const p = svg.createSVGPoint(); p.x = evt.clientX; p.y = evt.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+let sliderId = 0;
+function slider(parent, { label, min, max, step, value, unit = '', dec = 1, onInput, signed = false }) {
+  const id = 'sl' + (++sliderId);
+  const row = H('div', { class: 'slider' });
+  const lab = H('label', { for: id }, label);
+  const inp = H('input', { type: 'range', id, min, max, step, value });
+  const out = H('output', { for: id });
+  row.append(lab, inp, out); parent.appendChild(row);
+  const show = () => { out.innerHTML = (signed ? fmtS(+inp.value, dec) : fmt(+inp.value, dec)) + (unit ? ' ' + unit : ''); };
+  inp.addEventListener('input', () => { show(); onInput && onInput(+inp.value); });
+  show();
+  return { get: () => +inp.value, set: (v) => { inp.value = v; show(); }, input: inp, setMax: (m) => { inp.max = m; show(); } };
+}
+function seg(parent, options, value, onPick) {
+  const wrap = H('div', { class: 'seg', role: 'group' });
+  const btns = options.map(([v, label]) => {
+    const b = H('button', { type: 'button', 'aria-pressed': v === value }, label);
+    b.classList.toggle('on', v === value);
+    b.addEventListener('click', () => { btns.forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); onPick(v); });
+    wrap.appendChild(b); return b;
+  });
+  parent.appendChild(wrap); return wrap;
+}
+function chips(parent, list) {
+  const row = H('div', { class: 'btnrow' });
+  list.forEach(([label, fn]) => row.appendChild(H('button', { type: 'button', class: 'chip', onclick: fn }, label)));
+  parent.appendChild(row); return row;
+}
+function shell(id, title, how) {
+  const box = document.getElementById(id);
+  box.appendChild(H('h4', {}, title));
+  if (how) box.appendChild(H('p', { class: 'how' }, how));
+  const row = H('div', { class: 'ex-row' });
+  const fig = H('div', { class: 'fig' }), ctl = H('div', { class: 'ctl' });
+  row.append(fig, ctl); box.appendChild(row);
+  return { box, fig, ctl };
+}
+
+// ================= tabs / routing =================
+const TOPICS = UNIT.topics;
+const NT = Object.keys(TOPICS).length;
+const TABS = Object.keys(TOPICS).map(k => ['t' + k, TOPICS[k]]);
+const tabBtns = {};
+TABS.forEach(([id, label]) => {
+  const b = H('button', { role: 'tab', 'aria-controls': 'v-' + id, id: 'tab-' + id }, label + (id[0] === 't' ? ` <span class="pdot" id="pd-${id}"></span>` : ''));
+  b.addEventListener('click', () => go(id));
+  $('#tabs').appendChild(b); tabBtns[id] = b;
+});
+function go(id, push = true) {
+  if (!tabBtns[id]) id = TABS[0][0];
+  TABS.forEach(([t]) => { tabBtns[t].setAttribute('aria-selected', t === id); $('#v-' + t).classList.toggle('active', t === id); });
+
+}
+
+// ================= progress store =================
+const STORE = UNIT.store;
+let progress = {};
+try { progress = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { progress = {}; }
+function save() { try { localStorage.setItem(STORE, JSON.stringify(progress)); } catch (e) {} updateDots(); }
+const qkey = (q) => `${q.topic}.${q.n}`;
+function topicStats(tp) {
+  const qs = QUESTIONS.filter(q => q.topic === tp);
+  let done = 0, first = 0;
+  qs.forEach(q => { const s = progress[qkey(q)]; if (s && s.done) { done++; if (s.first) first++; } });
+  return { total: qs.length, done, first };
+}
+function updateDots() {
+  for (const i of Object.keys(TOPICS).map(Number)) { const s = topicStats(i); const el = $('#pd-t' + i); if (el) el.textContent = `${s.first}/${s.total}`; }
+}
+
+// ================= quiz engine =================
+const LET = ['A', 'B', 'C', 'D'];
+class Quiz {
+  constructor(container, questions, store, opts = {}) {
+    this.c = container; this.qs = questions; this.store = store; this.opts = opts; this.i = 0;
+    const firstOpen = questions.findIndex(q => !(store[qkey(q)] || {}).done);
+    this.i = firstOpen < 0 ? 0 : firstOpen;
+    this.render();
+  }
+  st(q) { const k = qkey(q); if (!this.store[k]) this.store[k] = { sel: null, tries: 0, done: false, first: false, wrong: [] }; return this.store[k]; }
+  persist() { this.opts.onChange && this.opts.onChange(); }
+  render(focusFeedback = false) {
+    const c = this.c; clear(c);
+    const q = this.qs[this.i], st = this.st(q);
+    // nav
+    const nav = H('div', { class: 'qnav', role: 'navigation', 'aria-label': 'Question navigation' });
+    this.qs.forEach((qq, j) => {
+      const s = this.store[qkey(qq)];
+      const b = H('button', { type: 'button', 'aria-label': `Question ${j + 1}` + (s && s.done ? (s.first ? ', correct on first try' : ', completed') : '') }, j + 1);
+      if (j === this.i) { b.classList.add('cur'); b.setAttribute('aria-current', 'true'); }
+      if (s && s.done) b.classList.add(s.first ? 'right' : 'wrong');
+      b.addEventListener('click', () => { this.i = j; this.render(); });
+      nav.appendChild(b);
+    });
+    const done = this.qs.filter(qq => (this.store[qkey(qq)] || {}).done).length;
+    const first = this.qs.filter(qq => (this.store[qkey(qq)] || {}).first).length;
+    nav.appendChild(H('span', { class: 'score' }, `First-try correct: <b>${first}</b> / ${this.qs.length} · Completed: ${done}`));
+    c.appendChild(nav);
+
+    const card = H('div', { class: 'qcard' });
+    const reveal = !this.opts.showTopic || st.done;
+    card.appendChild(H('div', { class: 'qhead' }, `<span>Question ${this.i + 1} of ${this.qs.length}${this.opts.showTopic && st.done ? ' · ' + TOPICS[q.topic] : ''}</span><span>${reveal ? UNIT.qlabel(q) : 'Topic hidden until you answer'}</span>`));
+    if (q.fig) { const f = H('div', { class: 'qfig' }); f.appendChild(H('img', { src: FIG[q.fig], alt: q.alt || '', style: `width:100%;max-width:${FIGW[q.fig] || 420}px` })); card.appendChild(f); }
+    if (q.table) card.appendChild(H('div', {}, q.table));
+    card.appendChild(H('p', { class: 'qstem' }, q.stem));
+    const ul = H('ul', { class: 'choices' + (q.imgChoices ? ' imgs' : ''), role: 'radiogroup', 'aria-label': 'Answer choices' });
+    q.ch.forEach((txt, j) => {
+      const li = H('li');
+      const inner = q.imgChoices ? `<img src="${FIG[q.imgChoices[j]]}" alt="${q.altChoices[j]}" style="width:100%;max-width:${FIGW[q.imgChoices[j]] || 260}px">` : txt;
+      const b = H('button', { type: 'button', class: 'choice', role: 'radio', 'aria-checked': st.sel === j }, `<span class="let">${LET[j]}</span><span class="ctext">${inner}</span>`);
+      if (st.done) {
+        b.disabled = true;
+        if (j === q.a) b.classList.add('isright');
+        else if (st.wrong.includes(j)) b.classList.add('iswrong');
+      } else {
+        if (st.wrong.includes(j)) { b.classList.add('iswrong'); b.disabled = true; }
+        if (st.sel === j) b.classList.add('sel');
+        b.addEventListener('click', () => { st.sel = j; this.render(); });
+      }
+      li.appendChild(b); ul.appendChild(li);
+    });
+    card.appendChild(ul);
+
+    const act = H('div', { class: 'qactions' });
+    const prev = H('button', { type: 'button', class: 'btn ghost' }, '← Previous');
+    prev.disabled = this.i === 0; prev.addEventListener('click', () => { this.i--; this.render(); });
+    const check = H('button', { type: 'button', class: 'btn' }, st.tries === 1 && !st.done ? 'Check again' : 'Check answer');
+    check.disabled = st.done || st.sel === null;
+    check.addEventListener('click', () => this.check(q));
+    const next = H('button', { type: 'button', class: 'btn ghost' }, this.i === this.qs.length - 1 ? 'Finish' : 'Next →');
+    next.addEventListener('click', () => { if (this.i < this.qs.length - 1) { this.i++; this.render(); } else if (this.opts.onFinish) this.opts.onFinish(); });
+    act.append(prev, check, next);
+    if (st.done && !this.opts.noRetry) {
+      const again = H('button', { type: 'button', class: 'chip', style: 'margin-left:auto' }, '↺ Try this one again');
+      again.addEventListener('click', () => { const k = qkey(q); const keepFirst = this.store[k].first; this.store[k] = { sel: null, tries: 0, done: false, first: false, wrong: [], retry: true, keepFirst }; this.persist(); this.render(); });
+      act.appendChild(again);
+    }
+    card.appendChild(act);
+
+    const fb = H('div', { class: 'feedback', 'aria-live': 'polite', tabindex: '-1' });
+    if (st.done && st.sel === q.a && (st.tries === 1)) {
+      fb.className = 'feedback show ok';
+      fb.innerHTML = `<h5>✅ Correct!</h5><p>${q.ex}</p>${q.note ? `<p class="note">💡 ${q.note}</p>` : ''}`;
+    } else if (st.done && st.sel === q.a) {
+      fb.className = 'feedback show ok';
+      fb.innerHTML = `<h5>✅ Got it on the second try.</h5><p>${q.ex}</p>${q.note ? `<p class="note">💡 ${q.note}</p>` : ''}`;
+    } else if (st.done) {
+      fb.className = 'feedback show reveal';
+      fb.innerHTML = `<h5>The correct answer is (${LET[q.a]}).</h5><p>${q.ex}</p>${q.note ? `<p class="note">💡 ${q.note}</p>` : ''}`;
+    } else if (st.tries === 1) {
+      fb.className = 'feedback show hint';
+      fb.innerHTML = `<h5>Not quite — here's a hint. Try again!</h5><p>${q.hint}</p>`;
+    }
+    card.appendChild(fb);
+    c.appendChild(card);
+    if (focusFeedback && fb.classList.contains('show')) fb.focus({ preventScroll: true });
+  }
+  check(q) {
+    const st = this.st(q);
+    if (st.sel === null) return;
+    st.tries++;
+    if (st.sel === q.a) {
+      st.done = true;
+      st.first = st.tries === 1 || !!st.keepFirst;
+    } else {
+      st.wrong.push(st.sel);
+      if (st.tries >= 2) { st.done = true; st.first = !!st.keepFirst; }
+      else st.sel = null;
+    }
+    this.persist(); this.render(true);
+  }
+}
+const topicQuizzes = {};
+$$('.quiz').forEach(div => {
+  const tp = +div.dataset.topic;
+  topicQuizzes[tp] = new Quiz(div, QUESTIONS.filter(q => q.topic === tp), progress, { onChange: save });
+});
+
+// ================= overview =================
+// ================= 3.3 potential energy =================
+(function () {
+  const box = document.getElementById('exPE');
+  box.appendChild(H('h4', {}, 'Potential Energy Explorer'));
+  box.appendChild(H('p', { class: 'how' }, 'Pick a type of potential energy.'));
+  const panes = {};
+  seg(box, [['grav', 'Gravity near Earth'], ['spring', 'Spring'], ['orbit', 'Gravity in space']], 'grav', (v) => { for (const k in panes) panes[k].classList.toggle('on', k === v); });
+  ['grav', 'spring', 'orbit'].forEach(k => { panes[k] = H('div', { class: 'pane' + (k === 'grav' ? ' on' : '') }); box.appendChild(panes[k]); });
+
+  // --- gravity near Earth
+  (function () {
+    const row = H('div', { class: 'ex-row' }); panes.grav.appendChild(row);
+    const fig = H('div', { class: 'fig', style: 'flex:0 1 330px' }), ctl = H('div', { class: 'ctl' }); row.append(fig, ctl);
+    const svg = S('svg', { viewBox: '0 0 330 330', role: 'img', 'aria-label': 'Ball moving between two heights with a chosen zero level' }, fig);
+    let ref = 0;
+    const yi = slider(ctl, { label: 'Start height', min: 0, max: 10, step: .5, value: 8, unit: 'm', onInput: draw });
+    const yf = slider(ctl, { label: 'End height', min: 0, max: 10, step: .5, value: 2, unit: 'm', onInput: draw });
+    const m = slider(ctl, { label: 'Mass <i>m</i>', min: 1, max: 5, step: .5, value: 2, unit: 'kg', onInput: draw });
+    ctl.appendChild(H('div', { class: 'small' }, 'Where is <i>U</i><sub>g</sub> = 0? (your choice!)'));
+    seg(ctl, [[0, 'Floor (0 m)'], [1, 'Tabletop (1 m)'], [10, 'Ceiling (10 m)']], 0, (v) => { ref = v; draw(); });
+    const out = H('div', { class: 'readout' }); ctl.appendChild(out);
+    ctl.appendChild(H('div', { class: 'callout info' }, 'Switch the zero level: <i>U</i><sub>i</sub> and <i>U</i><sub>f</sub> change (they can even be negative), but <b>Δ<i>U</i> never changes</b>. Only changes in potential energy are physically meaningful.'));
+    function draw() {
+      clear(svg);
+      const Y = (y) => 300 - y * 27;
+      S('rect', { x: 0, y: 300, width: 330, height: 30, fill: '#e7e2d8' }, svg);
+      for (let y = 0; y <= 10; y += 2) { T(svg, 26, Y(y) + 4, y + ' m', { 'text-anchor': 'end', 'font-size': 11 }); S('line', { x1: 30, x2: 36, y1: Y(y), y2: Y(y), stroke: '#999' }, svg); }
+      S('line', { x1: 33, x2: 33, y1: Y(0), y2: Y(10), stroke: '#999' }, svg);
+      S('line', { x1: 40, x2: 320, y1: Y(ref), y2: Y(ref), stroke: C.Ug, 'stroke-width': 2, 'stroke-dasharray': '7 5' }, svg);
+      T(svg, 318, Y(ref) - 6, 'Ug = 0 here', { 'text-anchor': 'end', fill: C.Ug, 'font-weight': 700, 'font-size': 12 });
+      if (ref === 1) S('rect', { x: 200, y: Y(1), width: 110, height: 27, fill: '#d6c5a8', stroke: '#8b7355' }, svg);
+      const a = yi.get(), b = yf.get();
+      S('circle', { cx: 130, cy: Y(a) - 12, r: 12, fill: 'none', stroke: '#555', 'stroke-dasharray': '4 3', 'stroke-width': 2 }, svg);
+      T(svg, 150, Y(a) - 8, 'start', { 'font-size': 12, fill: '#555' });
+      S('circle', { cx: 130, cy: Y(b) - 12, r: 12, fill: '#bfe3c9', stroke: C.Ug, 'stroke-width': 2.5 }, svg);
+      T(svg, 150, Y(b) - 8, 'end', { 'font-size': 12, fill: C.Ug, 'font-weight': 700 });
+      if (Math.abs(a - b) > .2) arrow(svg, 105, Y(a) - 12, 105, Y(b) - 12, '#444', 2);
+      T(svg, 98, (Y(a) + Y(b)) / 2 - 12, 'Δy', { 'text-anchor': 'end', 'font-size': 13 });
+      const mm = m.get(), Ui = mm * g * (a - ref), Uf = mm * g * (b - ref);
+      out.innerHTML = `<i>U</i><sub>i</sub> = <i>mg</i>(<i>y</i><sub>i</sub> − <i>y</i><sub>0</sub>) = (${fmt(mm, 1)})(10)(${fmt(a - ref, 1)}) = ${fmt(Ui, 0)} J<br>
+      <i>U</i><sub>f</sub> = (${fmt(mm, 1)})(10)(${fmt(b - ref, 1)}) = ${fmt(Uf, 0)} J<br>
+      Δ<i>U</i><sub>g</sub> = <i>mg</i>Δ<i>y</i> = (${fmt(mm, 1)})(10)(${fmt(b - a, 1)}) = <span class="big tagUg">${fmt(Uf - Ui, 0)} J</span>`;
+    }
+    draw();
+  })();
+
+  // --- spring
+  (function () {
+    const row = H('div', { class: 'ex-row' }); panes.spring.appendChild(row);
+    const fig = H('div', { class: 'fig' }), ctl = H('div', { class: 'ctl' }); row.append(fig, ctl);
+    const scene = S('svg', { viewBox: '0 0 600 130', role: 'img', 'aria-label': 'Block on a horizontal spring' }, fig);
+    const plot = S('svg', { viewBox: '0 0 600 270', role: 'img', 'aria-label': 'Graph of spring potential energy versus displacement, a parabola' }, fig);
+    let steps = false;
+    const x = slider(ctl, { label: 'Displacement Δ<i>x</i>', min: -.3, max: .3, step: .01, value: -.2, unit: 'm', dec: 2, signed: true, onInput: draw });
+    const k = slider(ctl, { label: 'Spring constant <i>k</i>', min: 50, max: 400, step: 10, value: 200, unit: 'N/m', dec: 0, onInput: draw });
+    const out = H('div', { class: 'readout' }); ctl.appendChild(out);
+    const tbtn = H('button', { type: 'button', class: 'chip' }, '▶ Show the equal-steps test (Q8)'); ctl.appendChild(H('div', { class: 'btnrow' })).appendChild(tbtn);
+    const stepBox = H('div', { class: 'hidden' }); ctl.appendChild(stepBox);
+    const x0 = slider(stepBox, { label: 'Starting compression', min: 0, max: .1, step: .01, value: .04, unit: 'm', dec: 2, onInput: draw });
+    const dd = slider(stepBox, { label: 'Each extra step <i>d</i>', min: .02, max: .1, step: .01, value: .08, unit: 'm', dec: 2, onInput: draw });
+    const sOut = H('div', { class: 'readout' }); stepBox.appendChild(sOut);
+    tbtn.addEventListener('click', () => { steps = !steps; stepBox.classList.toggle('hidden', !steps); tbtn.textContent = steps ? '◼ Hide the equal-steps test' : '▶ Show the equal-steps test (Q8)'; draw(); });
+    const U = (kk, xx) => .5 * kk * xx * xx;
+    function spring(parent, x1, x2, y, coils = 11) {
+      let d = `M${x1} ${y} L${x1 + 10} ${y}`; const L = x2 - x1 - 20, n = coils * 2;
+      for (let i = 1; i <= n; i++) d += ` L${x1 + 10 + L * i / n} ${y + (i % 2 ? -14 : 14) * (i === n ? 0 : 1)}`;
+      d += ` L${x2} ${y}`; S('path', { d, fill: 'none', stroke: C.Us, 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, parent);
+    }
+    function draw() {
+      clear(scene); const xx = x.get(), kk = k.get();
+      S('rect', { x: 20, y: 20, width: 16, height: 90, fill: '#cbd5e1' }, scene);
+      S('line', { x1: 20, x2: 590, y1: 102, y2: 102, stroke: '#666', 'stroke-width': 2 }, scene);
+      const eq = 330, bx = eq + xx * 600;
+      spring(scene, 36, bx, 72);
+      S('rect', { x: bx, y: 44, width: 64, height: 58, rx: 4, fill: '#efe3fb', stroke: C.Us, 'stroke-width': 2 }, scene);
+      S('line', { x1: eq, x2: eq, y1: 16, y2: 118, stroke: '#777', 'stroke-dasharray': '5 4' }, scene);
+      T(scene, eq, 12, 'relaxed length (Δx = 0)', { 'text-anchor': 'middle', 'font-size': 11.5, fill: '#555' });
+      T(scene, bx + 32, 125, xx < -.005 ? 'compressed' : xx > .005 ? 'stretched' : 'relaxed', { 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: C.Us });
+      // plot
+      clear(plot);
+      const L = 70, R = 580, Tt = 16, B = 230, Umax = .5 * 400 * .09;
+      const X = (v) => L + (v + .3) / .6 * (R - L), Y = (u) => B - u / Umax * (B - Tt);
+      for (let u = 0; u <= Umax + .01; u += 3) { S('line', { x1: L, x2: R, y1: Y(u), y2: Y(u), stroke: '#eef1f6' }, plot); T(plot, L - 8, Y(u) + 4, u, { 'text-anchor': 'end', 'font-size': 11 }); }
+      for (let v = -.3; v <= .301; v += .1) { S('line', { x1: X(v), x2: X(v), y1: Tt, y2: B, stroke: '#eef1f6' }, plot); T(plot, X(v), B + 16, fmt(v, 1), { 'text-anchor': 'middle', 'font-size': 11 }); }
+      S('line', { x1: L, x2: R, y1: B, y2: B, stroke: '#444' }, plot); S('line', { x1: X(0), x2: X(0), y1: Tt, y2: B, stroke: '#999' }, plot);
+      T(plot, (L + R) / 2, B + 34, 'Δx (m)   ← compressed | stretched →', { 'text-anchor': 'middle', 'font-size': 12 });
+      T(plot, 16, (Tt + B) / 2, 'Us (J)', { 'text-anchor': 'middle', 'font-size': 12, transform: `rotate(-90 16 ${(Tt + B) / 2})` });
+      let d = ''; for (let v = -.3; v <= .3001; v += .005) d += (d ? 'L' : 'M') + X(v).toFixed(1) + ' ' + Y(U(kk, v)).toFixed(1);
+      S('path', { d, fill: 'none', stroke: C.Us, 'stroke-width': 2.5 }, plot);
+      if (steps) {
+        const a = x0.get(), s = dd.get(), p = [a, a + s, a + 2 * s].map(c => Math.min(c, .3));
+        const u = p.map(c => U(kk, c));
+        const cols = ['#ea580c', '#0f766e'];
+        [0, 1].forEach(i => {
+          S('line', { x1: X(-p[i]), x2: X(-p[i + 1]), y1: Y(u[i]), y2: Y(u[i]), stroke: '#999', 'stroke-dasharray': '3 3' }, plot);
+          S('line', { x1: X(-p[i + 1]), x2: X(-p[i + 1]), y1: Y(u[i]), y2: Y(u[i + 1]), stroke: cols[i], 'stroke-width': 5 }, plot);
+          T(plot, X(-p[i + 1]) - 9, (Y(u[i]) + Y(u[i + 1])) / 2 + 4, `ΔU${i + 1}`, { 'text-anchor': 'end', fill: cols[i], 'font-weight': 700, 'font-size': 13 });
+        });
+        p.forEach((c, i) => S('circle', { cx: X(-c), cy: Y(u[i]), r: 4.5, fill: '#333' }, plot));
+        sOut.innerHTML = `Δ<i>U</i><sub>1</sub> = ½<i>k</i>[(${fmt(p[1], 2)})² − (${fmt(p[0], 2)})²] = <b style="color:#ea580c">${fmt(u[1] - u[0], 2)} J</b><br>Δ<i>U</i><sub>2</sub> = ½<i>k</i>[(${fmt(p[2], 2)})² − (${fmt(p[1], 2)})²] = <b style="color:#0f766e">${fmt(u[2] - u[1], 2)} J</b><br>Δ<i>U</i><sub>2</sub> − Δ<i>U</i><sub>1</sub> = <i>kd</i><sup>2</sup> = ${fmt(u[2] - 2 * u[1] + u[0], 2)} J — always positive, whatever the starting compression.`;
+      }
+      S('circle', { cx: X(xx), cy: Y(U(kk, xx)), r: 8, fill: C.Us }, plot);
+      out.innerHTML = `<i>U</i><sub>s</sub> = ½<i>k</i>(Δ<i>x</i>)² = ½(${kk})(${fmt(xx, 2)})² = <span class="big tagUs">${fmt(U(kk, xx), 2)} J</span>`;
+    }
+    draw();
+  })();
+
+  // --- orbit
+  (function () {
+    const row = H('div', { class: 'ex-row' }); panes.orbit.appendChild(row);
+    const fig = H('div', { class: 'fig' }), ctl = H('div', { class: 'ctl' }); row.append(fig, ctl);
+    const plot = S('svg', { viewBox: '0 0 600 300', role: 'img', 'aria-label': 'Graph of gravitational potential energy versus separation: negative, rising toward zero' }, fig);
+    const r = slider(ctl, { label: 'Separation <i>r</i>', min: 1, max: 6, step: .25, value: 2, unit: '× R', dec: 2, onInput: draw });
+    const out = H('div', { class: 'readout' }); ctl.appendChild(out);
+    ctl.appendChild(H('div', { class: 'callout info' }, 'As <i>r</i> grows, <i>U</i><sub>G</sub> rises toward 0 — that is an <b>increase</b> in potential energy, even though its size (magnitude) is getting smaller.'));
+    ctl.appendChild(H('h4', { style: 'margin:14px 0 4px' }, 'Ratio lab'));
+    ctl.appendChild(H('div', { class: 'small' }, 'Starting from <i>U</i><sub>1</sub> = −<i>GMm</i>/<i>r</i>, change the small mass and the distance:'));
+    let mf = 1, rf = 2;
+    ctl.appendChild(H('div', { class: 'small', style: 'margin-top:6px' }, 'Mass multiplied by'));
+    const mSeg = H('div'); ctl.appendChild(mSeg);
+    ctl.appendChild(H('div', { class: 'small' }, 'Distance multiplied by'));
+    const rSeg = H('div'); ctl.appendChild(rSeg);
+    function makeSegs() {
+      clear(mSeg); clear(rSeg);
+      seg(mSeg, [[.5, '½'], [1, '1'], [2, '2'], [4, '4']], mf, v => { mf = v; ratio(); });
+      seg(rSeg, [[.5, '½'], [1, '1'], [2, '2'], [3, '3'], [4, '4']], rf, v => { rf = v; ratio(); });
+    }
+    chips(ctl, [['Q4: m→m/2, D→2D', () => { mf = .5; rf = 2; makeSegs(); ratio('Q4'); }], ['Q5: d→2d', () => { mf = 1; rf = 2; makeSegs(); ratio('Q5'); }], ['Q9: m→4m, r→2r', () => { mf = 4; rf = 2; makeSegs(); ratio('Q9'); }]]);
+    const rOut = H('div', { class: 'readout' }); ctl.appendChild(rOut);
+    function frac(v) { const m = [[1/8, '⅛'], [1/4, '¼'], [1/2, '½'], [3/4, '¾'], [1, '1'], [2, '2'], [4, '4'], [8, '8'], [3/2, '3/2'], [4/3, '4/3'], [2/3, '⅔'], [1/3, '⅓'], [1/6, '⅙'], [5/6, '⅚'], [7/8, '⅞'], [1/12, '1/12']]; for (const [k, lab] of m) if (Math.abs(k - v) < 1e-9) return lab; return fmt(v, 3); }
+    function ratio(tag) {
+      const q = mf / rf, dU = 1 - q;
+      rOut.innerHTML = `<i>U</i><sub>2</sub> / <i>U</i><sub>1</sub> = (mass factor)/(distance factor) = ${frac(mf)}/${frac(rf)} = <b>${frac(q)}</b><br>
+        <i>U</i><sub>2</sub> = −${frac(q)} <span class="small">GMm/r</span><br>
+        Δ<i>U</i> = <i>U</i><sub>2</sub> − <i>U</i><sub>1</sub> = −${frac(q)} − (−1) = <b>${dU >= 0 ? '+' : '−'}${frac(Math.abs(dU))}</b> <span class="small">GMm/r</span> → ${Math.abs(dU) < 1e-9 ? 'no change' : dU > 0 ? 'increases' : 'decreases'}` +
+        (tag === 'Q4' ? '<br><span class="small">That\'s Q4\'s answer: Δ<i>U</i> = 3<i>GmM</i>/4<i>D</i>.</span>' : tag === 'Q5' ? '<br><span class="small">Q5 asks for <i>U</i><sub>t1</sub>/<i>U</i><sub>t2</sub> — the reciprocal, 2.</span>' : tag === 'Q9' ? '<br><span class="small">So <i>U</i><sub>A</sub> : <i>U</i><sub>B</sub> = 1 : 2.</span>' : '');
+    }
+    function draw() {
+      clear(plot);
+      const L = 70, R = 580, Tt = 20, B = 240;
+      const X = (v) => L + (v - .8) / 5.4 * (R - L), Y = (u) => Tt + (-u) / 1.05 * (B - Tt); // u in [-1.05,0]
+      for (let u = 0; u >= -1.0001; u -= .25) { S('line', { x1: L, x2: R, y1: Y(u), y2: Y(u), stroke: '#eef1f6' }, plot); T(plot, L - 8, Y(u) + 4, fmt(u, 2), { 'text-anchor': 'end', 'font-size': 11 }); }
+      for (let v = 1; v <= 6; v++) { S('line', { x1: X(v), x2: X(v), y1: Tt, y2: B, stroke: '#eef1f6' }, plot); T(plot, X(v), Tt - 6, v + 'R', { 'text-anchor': 'middle', 'font-size': 11 }); }
+      S('line', { x1: L, x2: R, y1: Y(0), y2: Y(0), stroke: '#444', 'stroke-width': 1.5 }, plot);
+      T(plot, R, Y(0) + 16, 'U = 0 (infinitely far apart)', { 'text-anchor': 'end', 'font-size': 11, fill: '#555' });
+      T(plot, 16, (Tt + B) / 2, 'UG  (units of GMm/R)', { 'text-anchor': 'middle', 'font-size': 12, transform: `rotate(-90 16 ${(Tt + B) / 2})` });
+      let d = ''; for (let v = 1; v <= 6.01; v += .05) d += (d ? 'L' : 'M') + X(v).toFixed(1) + ' ' + Y(-1 / v).toFixed(1);
+      S('path', { d, fill: 'none', stroke: C.Ug, 'stroke-width': 2.5 }, plot);
+      const rv = r.get();
+      S('line', { x1: X(rv), x2: X(rv), y1: Y(0), y2: Y(-1 / rv), stroke: C.Ug, 'stroke-dasharray': '4 3' }, plot);
+      S('circle', { cx: X(rv), cy: Y(-1 / rv), r: 8, fill: C.Ug }, plot);
+      // mini scene
+      const sy = 275; S('circle', { cx: L + 10, cy: sy, r: 14, fill: '#93c5fd', stroke: '#1e40af', 'stroke-width': 2 }, plot);
+      S('line', { x1: L + 10, x2: X(rv), y1: sy, y2: sy, stroke: '#999', 'stroke-dasharray': '3 3' }, plot);
+      S('circle', { cx: X(rv), cy: sy, r: 6, fill: '#475569' }, plot);
+      T(plot, (L + 10 + X(rv)) / 2, sy - 8, 'r', { 'text-anchor': 'middle', class: 'mt', 'font-size': 14 });
+      out.innerHTML = `<i>U</i><sub>G</sub> = −<i>GMm</i>/<i>r</i> = −(1/${fmt(rv, 2)}) <span class="small">GMm/R</span> = <span class="big tagUg">${fmt(-1 / rv, 3)}</span> <span class="small">GMm/R</span>`;
+    }
+    makeSegs(); ratio(); draw();
+  })();
+})();
+
+updateDots();
+go('t3', false);
+</script>
+</body>
+</html>
