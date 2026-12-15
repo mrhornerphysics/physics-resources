@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo Range — Caitlin Clark Shootaround</title>
+<style>
+  :root { --bg:#12141a; --panel:#1c1f28; --ink:#f2f2f2; --muted:#9aa0ad; --accent:#f5b301; --hot:#ff5a1f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+         display:flex; flex-direction:column; align-items:center; min-height:100vh; padding:14px; user-select:none; }
+  h1 { margin:0 0 2px; font-size:22px; letter-spacing:.5px; }
+  h1 span { color:var(--accent); }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:10px; }
+  #hud { display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap; justify-content:center; }
+  .stat { background:var(--panel); border-radius:10px; padding:6px 14px; min-width:92px; text-align:center; }
+  .stat b { display:block; font-size:22px; font-variant-numeric:tabular-nums; }
+  .stat small { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:1px; }
+  .stat.fire { background:linear-gradient(135deg,#ff5a1f,#f5b301); color:#1a0e00; }
+  .stat.fire small { color:#3a1d00; }
+  #wrap { position:relative; width:min(740px, 100%); }
+  canvas { display:block; width:100%; border-radius:12px; box-shadow:0 10px 40px rgba(0,0,0,.5); cursor:pointer; touch-action:none; }
+  .overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+             background:rgba(10,12,16,.78); border-radius:12px; }
+  .card { background:var(--panel); border-radius:14px; padding:24px 28px; max-width:440px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.4); }
+  .card h2 { margin:0 0 8px; font-size:26px; }
+  .card p, .card li { color:#cfd3db; font-size:14px; line-height:1.5; }
+  .card ul { text-align:left; padding-left:18px; margin:10px 0 16px; }
+  .big { font-size:48px; font-weight:800; color:var(--accent); margin:4px 0; }
+  button { background:var(--accent); color:#1a1300; border:0; border-radius:999px; padding:12px 28px; font-size:16px;
+           font-weight:700; cursor:pointer; }
+  button:hover { filter:brightness(1.08); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 16px; text-align:left; margin:12px 0 18px; font-size:14px; }
+  .grid span:nth-child(odd) { color:var(--muted); }
+  .hidden { display:none; }
+  .tip { color:var(--muted); font-size:12px; margin-top:10px; }
+</style>
+</head>
+<body>
+  <h1>LOGO <span>RANGE</span></h1>
+  <div class="sub">A 60-second shootaround as Caitlin Clark #22</div>
+
+  <div id="hud">
+    <div class="stat"><small>Score</small><b id="hScore">0</b></div>
+    <div class="stat"><small>Time</small><b id="hTime">60.0</b></div>
+    <div class="stat" id="hStreakBox"><small>Streak</small><b id="hStreak">0</b></div>
+    <div class="stat"><small>FG</small><b id="hFG">0/0</b></div>
+    <div class="stat"><small>Best</small><b id="hBest">0</b></div>
+  </div>
+
+  <div id="wrap">
+    <canvas id="court"></canvas>
+
+    <div class="overlay" id="startScreen">
+      <div class="card">
+        <h2>Shootaround</h2>
+        <p>You've got 60 seconds. Pull up from anywhere — the deeper the shot, the bigger the reward.</p>
+        <ul>
+          <li><b>Click a spot</b> on the floor to move there.</li>
+          <li><b>Hold</b> the mouse (or Space) to load up, <b>release</b> in the green zone.</li>
+          <li>Deep threes (30+ ft) earn <b>+1</b>, logo shots (38+ ft) earn <b>+2</b>.</li>
+          <li>Hit 3 in a row to get <b>hot</b> 🔥: bigger green zone and +1 per make.</li>
+        </ul>
+        <button id="startBtn">Tip off</button>
+        <div class="tip">Shots in the air at the buzzer still count.</div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="endScreen">
+      <div class="card">
+        <h2 id="endTitle">Final buzzer</h2>
+        <div class="big" id="endScore">0</div>
+        <div class="grid" id="endStats"></div>
+        <button id="againBtn">Run it back</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+// ---------- Geometry (feet) ----------
+const S = 14, OX = 20, OY = 20, W = 50, L = 47, ZK = 0.3;
+const HOOP = { x: 25, y: 5.25 }, RIM_Z = 10, R3 = 22.15, RIM_R = 0.75;
+const cv = document.getElementById('court'), ctx = cv.getContext('2d');
+cv.width = OX * 2 + W * S; cv.height = OY * 2 + L * S;
+const scr = (x, y, z = 0) => [OX + x * S, OY + y * S - z * S * ZK];
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const lerp = (a, b, u) => a + (b - a) * u;
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+const CORNER_Y = HOOP.y + Math.sqrt(R3 * R3 - 22 * 22);
+function isThree(p) {
+  if (p.y < CORNER_Y) return p.x < 3 || p.x > 47;
+  return dist(p, HOOP) > R3;
+}
+
+const SPOTS = [
+  { n: 'Layup', x: 25, y: 9.5 },
+  { n: 'Left Block', x: 19.5, y: 8 },
+  { n: 'Right Block', x: 30.5, y: 8 },
+  { n: 'Free Throw', x: 25, y: 19 },
+  { n: 'Left Elbow', x: 17.5, y: 19 },
+  { n: 'Right Elbow', x: 32.5, y: 19 },
+  { n: 'Left Corner 3', x: 2.2, y: 4 },
+  { n: 'Right Corner 3', x: 47.8, y: 4 },
+  { n: 'Left Wing 3', x: 8.5, y: 21 },
+  { n: 'Right Wing 3', x: 41.5, y: 21 },
+  { n: 'Top of the Key 3', x: 25, y: 28.5 },
+  { n: 'Deep Left Wing', x: 12, y: 34 },
+  { n: 'Deep Right Wing', x: 38, y: 34 },
+  { n: 'Deep 3', x: 25, y: 36 },
+  { n: 'The Logo', x: 25, y: 43.5 },
+];
+SPOTS.forEach(s => { s.d = dist(s, HOOP); s.three = isThree(s); s.bonus = s.d >= 38 ? 2 : s.d >= 30 ? 1 : 0; });
+
+// ---------- State ----------
+let state = 'start';
+let player = { x: 25, y: 19 }, spotIdx = 3;
+let chargeT = 0, power = 0, lastPower = null, lastPowerT = 0;
+let timeLeft = 60, score = 0, streak = 0, onFire = false, buzzed = false;
+let stats;
+let ball = null, floats = [], netShake = 0, hover = -1, walk = null, resultWait = 0;
+let best = +localStorage.getItem('ccLogoRangeBest') || 0;
+const $ = id => document.getElementById(id);
+
+function resetGame() {
+  state = 'aim'; player = { x: SPOTS[3].x, y: SPOTS[3].y }; spotIdx = 3;
+  timeLeft = 60; score = 0; streak = 0; onFire = false; buzzed = false;
+  ball = null; floats = []; walk = null; lastPower = null;
+  stats = { att: 0, made: 0, att3: 0, made3: 0, longest: 0, bestStreak: 0, swishes: 0, logos: 0 };
+  $('startScreen').classList.add('hidden'); $('endScreen').classList.add('hidden');
+  updateHud();
+}
+
+// ---------- Audio ----------
+let AC = null;
+function ac() { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); return AC; }
+function tone(f, dur, type = 'sine', vol = 0.2, slide = 0) {
+  try { const a = ac(), o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, a.currentTime);
+    if (slide) o.frequency.linearRampToValueAtTime(Math.max(20, f + slide), a.currentTime + dur);
+    g.gain.setValueAtTime(vol, a.currentTime); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + dur);
+    o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + dur); } catch (e) {}
+}
+function noise(dur, vol, freq) {
+  try { const a = ac(), n = a.sampleRate * dur, buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.8; g.gain.value = vol;
+    src.buffer = buf; src.connect(f).connect(g).connect(a.destination); src.start(); } catch (e) {}
+}
+const sfx = {
+  swish: () => noise(0.28, 0.5, 4200),
+  rim: () => { tone(560, 0.18, 'triangle', 0.22); tone(840, 0.1, 'square', 0.05); },
+  board: () => { tone(180, 0.15, 'square', 0.12); noise(0.08, 0.3, 900); },
+  bounce: () => tone(130, 0.14, 'sine', 0.35, -60),
+  release: () => tone(300, 0.05, 'sine', 0.06, 200),
+  fire: () => { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.15, 'triangle', 0.12), i * 70)); },
+  buzzer: () => tone(196, 0.9, 'sawtooth', 0.12),
+};
+
+// ---------- Shot model ----------
+const targetPower = d => 0.22 + Math.min(d, 42) / 42 * 0.66;
+const windowW = d => Math.max(0.035, 0.095 - d * 0.0013) * (onFire ? 1.45 : 1);
+const CHARGE_PERIOD = 1.0;
+
+function seg(from, to, H, dur, cb) { return { from, to, H, dur, cb, t: 0 }; }
+function inCourt(p) { return { x: clamp(p.x, 1, 49), y: clamp(p.y, 1, 46) }; }
+
+function shoot() {
+  const spot = SPOTS[spotIdx], d = dist(player, HOOP);
+  const t = targetPower(d), w = windowW(d);
+  const e = (power - t) / w;
+  const lat = gauss() * (0.12 + d * 0.005) * (onFire ? 0.6 : 1);
+  const total = Math.hypot(e, lat);
+  let kind;
+  if (total < 0.45) kind = 'swish';
+  else if (total < 0.9) kind = 'in';
+  else if (total < 1.25) kind = Math.random() < 0.3 ? 'in' : 'rimout';
+  else if (e < 0) kind = (total > 2.3 && d > 10) ? 'airball' : 'rimout';
+  else kind = total > 2 ? 'board' : 'rimout';
+
+  lastPower = { p: power, t, w }; lastPowerT = 1.2;
+  stats.att++; if (spot.three) stats.att3++;
+  sfx.release();
+
+  const fr = { x: (player.x - HOOP.x) / (d || 1), y: (player.y - HOOP.y) / (d || 1) };
+  const perp = { x: -fr.y, y: fr.x };
+  const sgn = Math.sign(e) || 1;
+  let off = { x: -fr.x * sgn * Math.min(1, Math.abs(e)) + perp.x * lat, y: -fr.y * sgn * Math.min(1, Math.abs(e)) + perp.y * lat };
+  let ol = Math.hypot(off.x, off.y);
+  if (ol < 0.01) { off = { x: -fr.x * sgn, y: -fr.y * sgn }; ol = 1; }
+  const ou = { x: off.x / ol, y: off.y / ol };
+  const contact = { x: HOOP.x + ou.x * RIM_R, y: HOOP.y + ou.y * RIM_R, z: RIM_Z + 0.3 };
+
+  const start = { x: player.x + fr.x * -0.6, y: player.y + fr.y * -0.6, z: 7 };
+  const H = 3 + d * 0.22, dur = 0.55 + d * 0.017;
+  const hoopTop = { x: HOOP.x, y: HOOP.y, z: RIM_Z + 0.3 };
+  const floor = { x: HOOP.x, y: HOOP.y + 0.4, z: 0 };
+  const segs = [];
+
+  if (kind === 'swish') {
+    segs.push(seg(start, hoopTop, H, dur, () => { sfx.swish(); netShake = 0.6; made(spot, d, 'swish'); }));
+    segs.push(seg(hoopTop, floor, 0, 0.42, sfx.bounce));
+  } else if (kind === 'in') {
+    const other = { x: HOOP.x - ou.x * RIM_R * 0.6, y: HOOP.y - ou.y * RIM_R * 0.6, z: RIM_Z + 0.4 };
+    segs.push(seg(start, contact, H, dur, sfx.rim));
+    segs.push(seg(contact, other, 0.9, 0.26, sfx.rim));
+    segs.push(seg(other, hoopTop, 0.4, 0.2, () => { netShake = 0.4; noise(0.15, 0.25, 3000); made(spot, d, total > 0.9 ? 'rattle' : 'in'); }));
+    segs.push(seg(hoopTop, floor, 0, 0.42, sfx.bounce));
+  } else if (kind === 'rimout') {
+    const away = inCourt({ x: contact.x + ou.x * rand(6, 10) + perp.x * rand(-3, 3), y: contact.y + Math.abs(ou.y) * rand(5, 9) + rand(1, 3) });
+    const roll = inCourt({ x: away.x + (away.x - contact.x) * 0.3, y: away.y + (away.y - contact.y) * 0.3 });
+    segs.push(seg(start, contact, H, dur, () => { sfx.rim(); missed(spot, e < 0 ? 'Front rim' : 'Rimmed out'); }));
+    segs.push(seg(contact, { ...away, z: 0 }, rand(3, 5), 0.75, sfx.bounce));
+    segs.push(seg({ ...away, z: 0 }, { ...roll, z: 0 }, 1.2, 0.45, sfx.bounce));
+  } else if (kind === 'airball') {
+    const end = inCourt({ x: HOOP.x + fr.x * rand(1.5, 3.5) + perp.x * lat * 3, y: HOOP.y + fr.y * rand(1.5, 3.5) + perp.y * lat * 3 });
+    segs.push(seg(start, { ...end, z: 0 }, H * 0.85, dur, () => { sfx.bounce(); missed(spot, 'AIRBALL'); }));
+    const roll = inCourt({ x: end.x - fr.x * 3, y: end.y + 2 });
+    segs.push(seg({ ...end, z: 0 }, { ...roll, z: 0 }, 1.5, 0.5, sfx.bounce));
+  } else { // board
+    const bb = { x: clamp(HOOP.x + perp.x * lat * 3, 22.5, 27.5), y: 4.15, z: 11.5 };
+    const away = inCourt({ x: bb.x + perp.x * rand(-6, 6), y: bb.y + rand(8, 13) });
+    segs.push(seg(start, bb, H, dur, () => { sfx.board(); missed(spot, 'Brick'); }));
+    segs.push(seg(bb, { ...away, z: 0 }, 2.5, 0.8, sfx.bounce));
+  }
+  ball = { segs, i: 0, x: start.x, y: start.y, z: start.z, spin: 0 };
+  state = 'fly';
+}
+
+function made(spot, d, how) {
+  const pts = spot.three ? 3 : 2;
+  const fireBonus = onFire ? 1 : 0;
+  const total = pts + spot.bonus + fireBonus;
+  score += total; streak++; stats.made++; if (spot.three) stats.made3++;
+  if (how === 'swish') stats.swishes++;
+  if (spot.bonus === 2) stats.logos++;
+  stats.longest = Math.max(stats.longest, d);
+  stats.bestStreak = Math.max(stats.bestStreak, streak);
+  const [hx, hy] = scr(HOOP.x, HOOP.y, RIM_Z);
+  let label = how === 'swish' ? 'SPLASH!' : how === 'rattle' ? 'Rattled in!' : 'Bucket!';
+  if (spot.bonus === 2) label = how === 'swish' ? 'LOGO SPLASH!' : 'FROM THE LOGO!';
+  addFloat(label, hx, hy + 30, spot.bonus === 2 ? '#f5b301' : '#ffffff', spot.bonus === 2 ? 30 : 24);
+  addFloat(`+${total}` + (spot.bonus ? ` (range +${spot.bonus})` : '') + (fireBonus ? ' 🔥+1' : ''), hx, hy + 58, '#9ef09e', 16);
+  if (streak === 3 && !onFire) {
+    onFire = true; sfx.fire();
+    addFloat("SHE'S HEATING UP 🔥", cv.width / 2, cv.height / 2, '#ff7a2f', 30, 1.8);
+  }
+  updateHud();
+}
+function missed(spot, label) {
+  const [hx, hy] = scr(HOOP.x, HOOP.y, RIM_Z);
+  addFloat(label, hx, hy + 34, label === 'AIRBALL' ? '#ff6b6b' : '#d0d4dc', label === 'AIRBALL' ? 28 : 20);
+  if (onFire) addFloat('Cooled off', cv.width / 2, cv.height / 2, '#7fb4ff', 22);
+  streak = 0; onFire = false;
+  updateHud();
+}
+function addFloat(text, x, y, color, size, life = 1.3) { floats.push({ text, x, y, color, size, t: 0, life }); }
+
+// ---------- HUD ----------
+function updateHud() {
+  $('hScore').textContent = score;
+  $('hTime').textContent = Math.max(0, timeLeft).toFixed(1);
+  $('hStreak').textContent = onFire ? streak + ' 🔥' : streak;
+  $('hStreakBox').classList.toggle('fire', onFire);
+  $('hFG').textContent = stats ? `${stats.made}/${stats.att}` : '0/0';
+  $('hBest').textContent = best;
+}
+
+function endGame() {
+  state = 'over';
+  const newBest = score > best;
+  if (newBest) { best = score; localStorage.setItem('ccLogoRangeBest', best); }
+  updateHud();
+  $('endTitle').textContent = newBest ? 'New personal best!' : 'Final buzzer';
+  $('endScore').textContent = score;
+  const pct = (m, a) => a ? `${m}/${a} (${Math.round(m / a * 100)}%)` : '0/0';
+  $('endStats').innerHTML = `
+    <span>Field goals</span><span>${pct(stats.made, stats.att)}</span>
+    <span>Threes</span><span>${pct(stats.made3, stats.att3)}</span>
+    <span>Swishes</span><span>${stats.swishes}</span>
+    <span>Logo makes</span><span>${stats.logos}</span>
+    <span>Longest make</span><span>${stats.longest ? stats.longest.toFixed(1) + ' ft' : '—'}</span>
+    <span>Best streak</span><span>${stats.bestStreak}</span>`;
+  $('endScreen').classList.remove('hidden');
+}
+
+// ---------- Drawing ----------
+const courtImg = document.createElement('canvas');
+courtImg.width = cv.width; courtImg.height = cv.height;
+(function drawCourt() {
+  const c = courtImg.getContext('2d');
+  c.fillStyle = '#1a1d24'; c.fillRect(0, 0, cv.width, cv.height);
+  const g = c.createLinearGradient(0, OY, 0, OY + L * S);
+  g.addColorStop(0, '#d9a467'); g.addColorStop(1, '#c98f52');
+  c.fillStyle = g; c.fillRect(OX, OY, W * S, L * S);
+  for (let x = 0; x < W; x += 1.1) {
+    c.strokeStyle = `rgba(90,50,10,${0.05 + (Math.floor(x / 1.1) % 3) * 0.02})`; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(OX + x * S, OY); c.lineTo(OX + x * S, OY + L * S); c.stroke();
+  }
+  // paint
+  c.fillStyle = 'rgba(31,96,140,.85)'; c.fillRect(OX + 17 * S, OY, 16 * S, 19 * S);
+  c.strokeStyle = '#fff'; c.lineWidth = 2.5;
+  const P = (x, y) => [OX + x * S, OY + y * S];
+  c.strokeRect(OX, OY, W * S, L * S);
+  c.strokeRect(OX + 17 * S, OY, 16 * S, 19 * S);
+  // FT circle
+  c.beginPath(); c.arc(...P(25, 19), 6 * S, 0, Math.PI); c.stroke();
+  c.setLineDash([8, 8]); c.beginPath(); c.arc(...P(25, 19), 6 * S, Math.PI, 2 * Math.PI); c.stroke(); c.setLineDash([]);
+  // restricted area
+  c.beginPath(); c.arc(...P(HOOP.x, HOOP.y), 4 * S, 0, Math.PI); c.stroke();
+  // lane hashes
+  [7, 8, 11, 14].forEach(y => { c.beginPath(); c.moveTo(...P(17, y)); c.lineTo(...P(16.3, y)); c.stroke();
+    c.beginPath(); c.moveTo(...P(33, y)); c.lineTo(...P(33.7, y)); c.stroke(); });
+  // three point line
+  const a = Math.atan2(CORNER_Y - HOOP.y, 22);
+  c.beginPath(); c.moveTo(...P(3, 0)); c.lineTo(...P(3, CORNER_Y)); c.stroke();
+  c.beginPath(); c.moveTo(...P(47, 0)); c.lineTo(...P(47, CORNER_Y)); c.stroke();
+  c.beginPath(); c.arc(...P(HOOP.x, HOOP.y), R3 * S, a, Math.PI - a); c.stroke();
+  // deep range guide (30 ft) — subtle
+  c.strokeStyle = 'rgba(255,255,255,.22)'; c.setLineDash([3, 7]); c.lineWidth = 1.5;
+  c.beginPath(); c.arc(...P(HOOP.x, HOOP.y), 30 * S, Math.atan2(46.9 - HOOP.y, 30) , Math.PI - Math.atan2(46.9 - HOOP.y, 30)); c.stroke();
+  c.setLineDash([]);
+  c.font = 'bold 11px system-ui'; c.fillStyle = 'rgba(255,255,255,.45)'; c.textAlign = 'center';
+  c.fillText('30 FT', ...P(25, HOOP.y + 30 - 0.6));
+  // center circle + logo
+  c.strokeStyle = '#fff'; c.lineWidth = 2.5;
+  c.fillStyle = 'rgba(31,96,140,.85)';
+  c.beginPath(); c.arc(...P(25, 47), 6 * S, Math.PI, 2 * Math.PI); c.fill(); c.stroke();
+  c.beginPath(); c.arc(...P(25, 47), 2 * S, Math.PI, 2 * Math.PI); c.stroke();
+  c.fillStyle = '#f5b301'; c.font = '900 22px system-ui'; c.fillText('22', ...P(25, 45.2));
+  c.font = 'bold 9px system-ui'; c.fillStyle = 'rgba(255,255,255,.8)'; c.fillText('LOGO RANGE', ...P(25, 43));
+  // floor shadow of hoop stanchion
+  c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(...P(25, 3), 3 * S, 0.6 * S, 0, 0, Math.PI * 2); c.fill();
+})();
+
+function drawBackboard() {
+  const [x1, y1] = scr(22, 4, 13), [x2, y2] = scr(28, 4, 9.5);
+  ctx.fillStyle = 'rgba(235,245,255,.85)'; ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+  const [bx1, by1] = scr(24, 4, 12), [bx2, by2] = scr(26, 4, 10.1);
+  ctx.strokeStyle = '#d33'; ctx.strokeRect(bx1, by1, bx2 - bx1, by2 - by1);
+}
+function drawRimAndNet(front) {
+  const [hx, hy] = scr(HOOP.x, HOOP.y, RIM_Z), r = RIM_R * S + 1;
+  const sway = Math.sin(performance.now() / 40) * netShake * 3;
+  if (!front) {
+    // connector
+    ctx.strokeStyle = '#888'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(...scr(25, 4, RIM_Z)); ctx.lineTo(hx, hy - r * 0.6); ctx.stroke();
+    // back of rim
+    ctx.strokeStyle = '#e2571c'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(hx, hy, r, r * 0.55, 0, Math.PI, 2 * Math.PI); ctx.stroke();
+    return;
+  }
+  // net
+  const nl = 16 + netShake * 8;
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 6; i++) {
+    const u = i / 6, x0 = hx - r + u * 2 * r, x1 = hx - r * 0.55 + u * 1.1 * r + sway;
+    ctx.beginPath(); ctx.moveTo(x0, hy + Math.sin(u * Math.PI) * r * 0.55); ctx.lineTo(x1, hy + nl); ctx.stroke();
+  }
+  for (let k = 1; k <= 3; k++) {
+    const v = k / 4, rr = lerp(r, r * 0.55, v);
+    ctx.beginPath(); ctx.ellipse(hx + sway * v, hy + nl * v, rr, rr * 0.35, 0, 0, Math.PI); ctx.stroke();
+  }
+  ctx.strokeStyle = '#ff6a26'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.ellipse(hx, hy, r, r * 0.55, 0, 0, Math.PI); ctx.stroke();
+}
+
+function drawPlayer() {
+  const [px, py] = scr(player.x, player.y);
+  const ang = Math.atan2(HOOP.y - player.y, HOOP.x - player.x);
+  if (onFire) {
+    const rg = ctx.createRadialGradient(px, py, 4, px, py, 38);
+    rg.addColorStop(0, 'rgba(255,140,30,.65)'); rg.addColorStop(1, 'rgba(255,60,0,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(px, py, 38 + Math.sin(performance.now() / 90) * 3, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(px + 3, py + 4, 15, 11, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.save(); ctx.translate(px, py); ctx.rotate(ang + Math.PI / 2);
+  const shooting = state === 'charge';
+  const armUp = shooting ? 6 + power * 6 : 0;
+  // arms
+  ctx.fillStyle = '#f1c9a5';
+  ctx.beginPath(); ctx.ellipse(-12, -2 - armUp, 3.5, 6 + armUp * 0.5, -0.2, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(12, -2 - armUp, 3.5, 6 + armUp * 0.5, 0.2, 0, Math.PI * 2); ctx.fill();
+  // shoulders / jersey
+  ctx.fillStyle = '#e8e8ee'; ctx.beginPath(); ctx.ellipse(0, 0, 13, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#132a4d'; ctx.lineWidth = 2.5; ctx.stroke();
+  // number on back
+  ctx.save(); ctx.rotate(Math.PI); ctx.fillStyle = '#132a4d'; ctx.font = '900 9px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('22', 0, 3.5); ctx.restore();
+  // ponytail + head
+  ctx.fillStyle = '#c99a5b'; ctx.beginPath(); ctx.ellipse(0, 8.5, 2.6, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#d8ad6a'; ctx.beginPath(); ctx.arc(0, 1, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#132a4d'; ctx.fillRect(-6, -0.5, 12, 2); // headband
+  ctx.restore();
+  // ball in hands when not in flight
+  if (!ball && state !== 'over' && state !== 'start') {
+    const fx = Math.cos(ang), fy = Math.sin(ang);
+    const bz = shooting ? 6 + power * 3 : 3 + Math.abs(Math.sin(performance.now() / 160)) * 2;
+    drawBall(player.x + fx * 0.9, player.y + fy * 0.9, bz, 0, false);
+  }
+  // nameplate
+  ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(0,0,0,.55)';
+  ctx.fillRect(px - 26, py + 17, 52, 14); ctx.fillStyle = '#fff'; ctx.fillText('CLARK 22', px, py + 27.5);
+}
+
+function drawBall(x, y, z, spin, shadow = true) {
+  const [gx, gy] = scr(x, y), [bx, by] = scr(x, y, z);
+  const r = 0.55 * S * (1 + z * 0.035);
+  if (shadow) { ctx.fillStyle = `rgba(0,0,0,${0.35 - Math.min(z, 25) * 0.01})`;
+    ctx.beginPath(); ctx.ellipse(gx, gy, r * 0.9, r * 0.5, 0, 0, Math.PI * 2); ctx.fill(); }
+  const g = ctx.createRadialGradient(bx - r * 0.35, by - r * 0.35, r * 0.2, bx, by, r);
+  g.addColorStop(0, '#ffab5c'); g.addColorStop(1, '#d4570f');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(40,15,0,.8)'; ctx.lineWidth = 1;
+  ctx.save(); ctx.translate(bx, by); ctx.rotate(spin);
+  ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, 0, r * 0.45, r, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+
+function drawSpots() {
+  SPOTS.forEach((s, i) => {
+    if (i === spotIdx && !walk) return;
+    const [x, y] = scr(s.x, s.y);
+    const h = i === hover;
+    ctx.fillStyle = s.bonus === 2 ? 'rgba(245,179,1,.9)' : s.bonus ? 'rgba(255,200,90,.75)' : s.three ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.55)';
+    ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(x, y, h ? 9 : 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (h) {
+      const txt = `${s.n} · ${s.d.toFixed(0)} ft · ${s.three ? 3 : 2}${s.bonus ? '+' + s.bonus : ''} pts`;
+      ctx.font = 'bold 12px system-ui'; const tw = ctx.measureText(txt).width;
+      const tx = clamp(x, tw / 2 + 24, cv.width - tw / 2 - 24);
+      ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(tx - tw / 2 - 6, y - 30, tw + 12, 18);
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(txt, tx, y - 17);
+    }
+  });
+}
+
+function drawMeter() {
+  if (!(state === 'aim' || state === 'charge' || (state === 'fly' && lastPowerT > 0))) return;
+  const d = dist(player, HOOP), t = targetPower(d), w = windowW(d);
+  const [px, py] = scr(player.x, player.y);
+  const h = 110, bw = 14;
+  let mx = player.x > 40 ? px - 40 - bw : px + 30;
+  let my = clamp(py - h / 2 - 10, OY + 4, cv.height - h - OY);
+  ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(mx - 3, my - 3, bw + 6, h + 6);
+  const Y = v => my + h - v * h;
+  ctx.fillStyle = onFire ? 'rgba(255,140,30,.85)' : 'rgba(60,200,90,.8)';
+  ctx.fillRect(mx, Y(t + w), bw, Y(t - w) - Y(t + w));
+  ctx.fillStyle = 'rgba(255,255,255,.75)';
+  ctx.fillRect(mx, Y(t + w * 0.45), bw, Y(t - w * 0.45) - Y(t + w * 0.45));
+  let p = state === 'charge' ? power : (lastPower && lastPowerT > 0 ? lastPower.p : null);
+  if (p !== null) {
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(mx, Y(p), bw, Y(0) - Y(p));
+    ctx.fillStyle = '#fff'; ctx.fillRect(mx - 5, Y(p) - 1.5, bw + 10, 3);
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1; ctx.strokeRect(mx, my, bw, h);
+}
+
+function drawInfo() {
+  const s = SPOTS[spotIdx], d = dist(player, HOOP);
+  const txt = walk ? 'Moving…' : `${s.n} — ${d.toFixed(1)} ft — ${s.three ? 3 : 2} pts${s.bonus ? ` + ${s.bonus} range bonus` : ''}`;
+  ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'left';
+  const tw = ctx.measureText(txt).width;
+  ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(OX + 8, cv.height - OY - 30, tw + 16, 22);
+  ctx.fillStyle = '#fff'; ctx.fillText(txt, OX + 16, cv.height - OY - 14);
+  if (state === 'aim' && stats && stats.att === 0) {
+    ctx.textAlign = 'center'; ctx.font = 'bold 14px system-ui'; ctx.fillStyle = 'rgba(255,255,255,.9)';
+    ctx.fillText('Hold to shoot · release in the green · click a dot to move', cv.width / 2, OY + L * S * 0.72);
+  }
+}
+
+function render() {
+  ctx.drawImage(courtImg, 0, 0);
+  if (state !== 'start') drawSpots();
+  drawBackboard();
+  drawRimAndNet(false);
+  const underRim = ball && ball.z < RIM_Z + 0.2 && dist(ball, HOOP) < RIM_R + 0.2;
+  if (ball && underRim) drawBall(ball.x, ball.y, ball.z, ball.spin);
+  drawRimAndNet(true);
+  drawPlayer();
+  if (ball && !underRim) drawBall(ball.x, ball.y, ball.z, ball.spin);
+  drawMeter();
+  if (state !== 'start' && state !== 'over') drawInfo();
+  floats.forEach(f => {
+    const a = 1 - f.t / f.life;
+    ctx.globalAlpha = Math.max(0, a); ctx.font = `900 ${f.size}px system-ui`; ctx.textAlign = 'center';
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.6)';
+    ctx.strokeText(f.text, f.x, f.y - f.t * 30); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y - f.t * 30);
+    ctx.globalAlpha = 1;
+  });
+}
+
+// ---------- Update ----------
+function update(dt) {
+  if (state !== 'start' && state !== 'over') {
+    timeLeft -= dt;
+    if (timeLeft <= 0 && !buzzed) { buzzed = true; sfx.buzzer(); timeLeft = 0; }
+    if (timeLeft <= 0 && state !== 'fly') { endGame(); }
+  }
+  if (state === 'charge') { chargeT += dt; const ph = (chargeT / CHARGE_PERIOD) % 2; power = 1 - Math.abs(ph - 1); }
+  if (walk) {
+    walk.t += dt; const u = Math.min(1, walk.t / walk.dur), e = u * u * (3 - 2 * u);
+    player.x = lerp(walk.from.x, walk.to.x, e); player.y = lerp(walk.from.y, walk.to.y, e);
+    if (u >= 1) { walk = null; if (state === 'walk') state = 'aim'; }
+  }
+  if (ball) {
+    const s = ball.segs[ball.i];
+    if (s) {
+      s.t += dt; const u = Math.min(1, s.t / s.dur);
+      ball.x = lerp(s.from.x, s.to.x, u); ball.y = lerp(s.from.y, s.to.y, u);
+      ball.z = lerp(s.from.z, s.to.z, u) + 4 * s.H * u * (1 - u);
+      ball.spin += dt * 10;
+      if (u >= 1) { s.cb && s.cb(); ball.i++; if (ball.i >= ball.segs.length) resultWait = 0.35; }
+    } else {
+      resultWait -= dt;
+      if (resultWait <= 0) { ball = null; if (state === 'fly') state = timeLeft <= 0 ? 'aim' : 'aim'; }
+    }
+  }
+  if (lastPowerT > 0) lastPowerT -= dt;
+  netShake = Math.max(0, netShake - dt);
+  floats.forEach(f => f.t += dt); floats = floats.filter(f => f.t < f.life);
+  if (stats) { $('hTime').textContent = Math.max(0, timeLeft).toFixed(1); }
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  update(dt); render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ---------- Input ----------
+function canvasPos(ev) {
+  const r = cv.getBoundingClientRect(), p = ev.touches ? ev.touches[0] || ev.changedTouches[0] : ev;
+  return { x: (p.clientX - r.left) * cv.width / r.width, y: (p.clientY - r.top) * cv.height / r.height };
+}
+function spotAt(pos) {
+  let bi = -1, bd = 16;
+  SPOTS.forEach((s, i) => { const [x, y] = scr(s.x, s.y); const dd = Math.hypot(x - pos.x, y - pos.y); if (dd < bd && i !== spotIdx) { bd = dd; bi = i; } });
+  return bi;
+}
+function moveTo(i) {
+  spotIdx = i; const to = { x: SPOTS[i].x, y: SPOTS[i].y };
+  walk = { from: { ...player }, to, t: 0, dur: 0.15 + dist(player, to) * 0.011 };
+  state = 'walk';
+}
+function press(pos) {
+  ac();
+  if (state !== 'aim') return;
+  if (pos) { const i = spotAt(pos); if (i >= 0) { moveTo(i); return; } }
+  state = 'charge'; chargeT = 0; power = 0;
+}
+function releaseShot() { if (state === 'charge') shoot(); }
+
+cv.addEventListener('mousedown', e => press(canvasPos(e)));
+window.addEventListener('mouseup', releaseShot);
+cv.addEventListener('mousemove', e => { hover = state === 'start' ? -1 : spotAt(canvasPos(e)); });
+cv.addEventListener('mouseleave', () => hover = -1);
+cv.addEventListener('touchstart', e => { e.preventDefault(); press(canvasPos(e)); }, { passive: false });
+cv.addEventListener('touchend', e => { e.preventDefault(); releaseShot(); }, { passive: false });
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) press(null); }
+});
+window.addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); releaseShot(); } });
+
+$('startBtn').onclick = () => { ac(); resetGame(); };
+$('againBtn').onclick = () => { resetGame(); };
+updateHud();
+})();
+</script>
+</body>
+</html>
